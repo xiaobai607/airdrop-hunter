@@ -3,6 +3,7 @@ package com.airdrophunter.app
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInRoot
@@ -121,15 +122,15 @@ fun HomeScreen(
     Column(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(context.getString(R.string.home_heading), modifier = Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onBackground,
                     style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
                 Text(context.getString(R.string.home_tagline), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium)
+                    style = MaterialTheme.typography.bodySmall)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.airdrophunter.app.ui.components.AppIconButton(
@@ -162,7 +163,7 @@ fun HomeScreen(
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(context.getString(R.string.home_quick_actions), color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
@@ -184,8 +185,8 @@ fun HomeScreen(
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 maxItemsInEachRow = 2,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 dashboardCards.forEach { card ->
                     val title = context.getString(HomeDashboardLayoutStore.titleRes(card.id))
@@ -199,8 +200,15 @@ fun HomeScreen(
                         "airdrop_campaigns" -> Icons.Default.Public
                         else -> Icons.Default.Search
                     }
-                    val iconBackground = MaterialTheme.colorScheme.primaryContainer
-                    val iconTint = MaterialTheme.colorScheme.primary
+                    val featured = card.id == "airdrop_campaigns"
+                    val iconBackground = if (featured) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)
+                        else MaterialTheme.colorScheme.primaryContainer
+                    val iconTint = if (featured) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.primary
+                    val cardTitleColor = if (featured) MaterialTheme.colorScheme.onPrimary
+                        else MaterialTheme.colorScheme.onSurface
+                    val cardSubtitleColor = if (featured) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f)
+                        else MaterialTheme.colorScheme.onSurfaceVariant
                     Card(
                         modifier = Modifier
                             .fillMaxWidth(layout.widthFraction)
@@ -254,30 +262,30 @@ fun HomeScreen(
                                 )
                             } else Modifier),
                         shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        colors = CardDefaults.cardColors(containerColor = if (featured) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, if (featured) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
                         elevation = CardDefaults.cardElevation(0.dp)
                     ) {
                         if (card.id == "airdrop_navigation" || card.id == "airdrop_campaigns") {
-                            Row(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+                            Row(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                DashboardIconTile(icon, iconBackground, iconTint, 40.dp)
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall,
+                                DashboardIconTile(icon, iconBackground, iconTint, 38.dp)
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(title, color = cardTitleColor, style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.SemiBold)
-                                    Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(subtitle, color = cardSubtitleColor, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                                 if (editingDashboard) {
                                     AppTextButton(onClick = { saveDashboardCards(dashboardCards.filterNot { it.id == card.id }) },
                                         contentPadding = PaddingValues(horizontal = 4.dp)) { Text(context.getString(R.string.common_remove), color = MaterialTheme.colorScheme.error) }
-                                } else Text(context.getString(R.string.common_open), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                                } else Text(context.getString(R.string.common_open), color = if (featured) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                             }
                         } else {
-                            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    DashboardIconTile(icon, iconBackground, iconTint, 40.dp)
+                                    DashboardIconTile(icon, iconBackground, iconTint, 34.dp)
                                     Spacer(Modifier.weight(1f))
                                     if (editingDashboard) AppTextButton(
                                         onClick = { saveDashboardCards(dashboardCards.filterNot { it.id == card.id }) },
@@ -285,7 +293,7 @@ fun HomeScreen(
                                 }
                                 Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -373,16 +381,17 @@ fun HomeScreen(
                 }
             }
             Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                     .appPressFeedback(onClick = onOpenGlobalSearch, scale = 1f),
-                color = MaterialTheme.colorScheme.surfaceVariant
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Default.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                     Text(context.getString(R.string.home_search_assets), color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium)
                 }
@@ -515,8 +524,8 @@ fun HomeScreen(
                         columns = GridCells.Fixed(2),
                         modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
                         contentPadding = PaddingValues(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(filteredSites, key = { it.id }) { site ->
                             Column(
@@ -548,13 +557,14 @@ fun HomeScreen(
                                         },
                                         scale = 0.94f
                                     )
-                                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                                     .background(MaterialTheme.colorScheme.surface)
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(AppDesignTokens.Radius.Md.dp))
                                     .padding(12.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Surface(
-                                    modifier = Modifier.size(52.dp),
+                                    modifier = Modifier.size(44.dp),
                                     shape = RoundedCornerShape(AppDesignTokens.Radius.Md.dp),
                                     color = MaterialTheme.colorScheme.surface,
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -623,12 +633,22 @@ private fun MarketRow(ticker: com.airdrophunter.app.data.OkxTicker, onClick: (St
     }.format(ticker.lastPrice)
     val change = String.format(Locale.US, "%+.2f%%", ticker.change24hPercent)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp)
+        Modifier.fillMaxWidth().heightIn(min = 60.dp)
             .appPressFeedback(onClick = { onClick(ticker.symbol.substringBefore("-").uppercase(Locale.US)) }, scale = 1f)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Box(
+            Modifier.size(38.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(ticker.symbol.substringBefore("-").uppercase(Locale.US).take(1),
+                color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(ticker.symbol, color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Text(
@@ -639,12 +659,12 @@ private fun MarketRow(ticker: com.airdrophunter.app.data.OkxTicker, onClick: (St
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 "$ $price",
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
@@ -712,16 +732,16 @@ private data class HomeDashboardCardSpec(
 
 private object HomeDashboardLayoutStore {
     private val cardSpecs = mapOf(
-        "airdrop_navigation" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 76),
-        "airdrop_campaigns" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 76),
-        "wallet_management" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132),
-        "tron_energy" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132),
-        "accounting" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132),
-        "project_library" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132)
+        "airdrop_navigation" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 68),
+        "airdrop_campaigns" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 72),
+        "wallet_management" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
+        "tron_energy" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
+        "accounting" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
+        "project_library" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104)
     )
 
     fun layout(id: String): HomeDashboardCardSpec =
-        cardSpecs[id] ?: HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132)
+        cardSpecs[id] ?: HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104)
 
     val defaults = listOf(
         HomeDashboardCard("airdrop_campaigns"),
