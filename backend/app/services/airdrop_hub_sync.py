@@ -1613,7 +1613,7 @@ async def _upsert_source_records(db: AsyncSession, source_name: str, source_url:
             )
             if record.get("_platform_listing"):
                 record_key = str(record.get("source_key") or "")[:240]
-                if _platform_listing_rejection(record, now=now) is None:
+                if campaign_detail is None and _platform_listing_rejection(record, now=now) is None:
                     active_platform_source_keys.add(record_key)
                 else:
                     rejected_platform_source_keys.add(record_key)
