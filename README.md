@@ -1,43 +1,39 @@
 # DropPilot
 
-Airdrop Hunter is an Android-first app for discovering platform airdrop/activity listings (unverified, linked to the platform original), organizing projects and tasks, tracking public wallet activity, and recording Gas costs and realized rewards.
+DropPilot（Airdrop Hunter）是 Android 空投发现与管理 App：空投库直接上架 Binance、OKX、KuCoin、Bybit 等平台公开的项目/活动和 DefiLlama 无代币协议线索，每条标注来源平台与「未核实」，链接回平台原文，不承诺奖励。同时管理项目、任务、公开钱包活动、Gas 成本与已实现收益。
 
-The authoritative product scope, privacy rules, confirmed UI behavior, implementation status, and next development order live in **[Product Requirements & Progress Ledger](docs/PRODUCT_REQUIREMENTS.md)**. That document is the single source of truth; this README is only a repository and setup guide.
+**当前状态、线上地址、数据源与工作流说明见 [docs/STATUS.md](docs/STATUS.md)**，那是项目状态的唯一口径。历史需求与进度台账在 `docs/archive/`，仅作参考。
 
-## Product boundaries
+## 产品边界
 
-- The primary discovery destination is **空投库**. Since 2026-12-26 it lists platform projects/activities directly without airdrop verification: every entry is labelled 未核实 (unverified), passes only a basic safety filter (allowlisted HTTPS platform links, no phishing signals, exchange activities no older than 90 days), and links back to the platform original. Rewards and eligibility are never inferred or promised.
-- Zero-key discovery sources are Binance, OKX, KuCoin and Bybit public announcements/activities, DefiLlama tokenless protocols (potential-airdrop leads only), and DexScreener public API. CoinGecko Demo API and manually reviewed GitHub Raw lists remain opt-in. CoinGecko/GitHub/DexScreener observations are leads only and do not publish directly; they are not proof of an active airdrop.
-- No paid data APIs, paid scraping, paid proxies, paid trials, or hidden metered fallbacks.
-- Personal wallets, detailed personal ledger entries, transaction hashes, private project/task records, and personal P&L remain local-only in this release. Only eligible anonymous/de-identified aggregate contribution data may be sent to the public community service.
-- Registration/login and private cloud restore are not current-release features.
-- Demo data is isolated from real data and cannot enter real publication or public statistics.
-- Wallet support is non-custodial. The app never collects seed phrases/private keys or signs transactions for the user.
-- Chat, groups, DMs, mentoring, and teaching/social features are deferred.
+- 平台项目直接上架，不做空投验证；只保留最低安全线：官方域名白名单 + HTTPS、丢弃明显钓鱼信号、交易所活动超过 90 天不上架、按链接去重。
+- 零成本数据源，不使用付费 API、付费抓取或付费代理。CoinGecko、GitHub Raw、DexScreener 为可选线索源，不直接上架。
+- 个人钱包、账本、盈亏默认只留在本地；非托管，永不收集助记词/私钥，不替用户签名。
+- 注册/登录、云端恢复、聊天社交不在当前版本范围。
 
-## Repository layout
+## 仓库结构
 
-- `android/`: Kotlin + Jetpack Compose Android app.
-- `backend/`: FastAPI service, SQLAlchemy models, and Alembic migrations.
-- `database/`: PostgreSQL schema and migration notes.
-- `docs/`: product requirements, progress ledger, development and security notes.
-- `.github/workflows/`: Android/backend validation and optional scheduled publishing workflows.
+- `android/`：Kotlin + Jetpack Compose Android App。
+- `backend/`：FastAPI 服务、SQLAlchemy 模型、Alembic 迁移。
+- `database/`：PostgreSQL 说明。
+- `docs/`：当前状态、开发规则、历史归档。
+- `.github/workflows/`：CI 与定时同步。
 
-## Quick start
+## 快速开始
 
 ### Android
 
-Requires JDK 17 and Android SDK. From `android/`:
+需要 JDK 17 和 Android SDK，在 `android/` 下：
 
 ```bash
 gradle :app:testDebugUnitTest :app:assembleDebug
 ```
 
-GitHub Actions runs Android unit tests and builds a debug APK when Android source files change.
+默认 API 地址为线上服务 `https://airdrop-hunter-z6qn.onrender.com`。
 
 ### Backend
 
-Requires Python 3.11+ and PostgreSQL:
+需要 Python 3.11+ 和 PostgreSQL：
 
 ```bash
 cd backend
@@ -49,28 +45,8 @@ pytest
 uvicorn app.main:app --reload
 ```
 
-Health endpoint: `GET /health`. Review [Development Guide](docs/DEVELOPMENT.md) before changing or applying database migrations.
+健康检查：`GET /health/ready`。改数据库迁移前先看 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)；数据管线细节见 [backend/AIRDROP_HUB.md](backend/AIRDROP_HUB.md)。
 
-## Configuration and secrets
+## 配置与密钥
 
-Set `DATABASE_URL` for PostgreSQL and `JWT_SECRET_KEY` for server-side signing. Optional discovery settings are documented in `backend/.env.example` and [Airdrop Hub data pipeline](backend/AIRDROP_HUB.md).
-
-- `COINGECKO_DEMO_API_KEY` is optional; without it, CoinGecko discovery remains unavailable.
-- `AIRDROP_GITHUB_RAW_SOURCE_APPROVALS` accepts only complete, manually reviewed, license/attribution-approved records pinned to a full commit SHA. A public URL alone is not permission to reuse content.
-- `DEXSCREENER_SEARCH_QUERIES` is an optional bounded list of discovery queries.
-- Binance public CMS announcements do not require an API key.
-- Scheduled production sync remains disabled until the free-use path, source permissions, hosting/database limits, and live-data rendering are verified.
-
-Never commit API keys, wallet secrets, access tokens, or production credentials. Provider credentials belong in backend environment variables or GitHub Actions secrets; the Android APK must not contain provider secrets.
-
-## Current implementation boundaries
-
-- A successful CI run proves only the checks that actually ran. It does not prove physical-device acceptance, current provider availability, production deployment, or backup/restore recovery.
-- CoinGecko, GitHub Raw, and DexScreener observations remain internal discovery leads. Binance/OKX/KuCoin/Bybit platform activities and DefiLlama tokenless-protocol leads publish directly as unverified listings after the basic safety filter.
-- The Binance announcement detail page displays the original CMS article body without AI rewriting or invented campaign terms. JavaScript remains disabled in the WebView.
-- Community snapshot generation, Room caching, and CDN client code do not imply that production CDN/storage or scheduled publishing is configured.
-- Production backup/restore drills, monitoring, retention, incident response, and final release acceptance remain operational work.
-
-## Project status
-
-See the top-level checklist in [Product Requirements & Progress Ledger](docs/PRODUCT_REQUIREMENTS.md) for the current code/CI, real-data, device, production, and release status. PR #135 must remain Draft/Open until the user explicitly authorizes merging.
+后端环境变量：`DATABASE_URL`（PostgreSQL）、`JWT_SECRET_KEY`（服务端签名），可选发现源配置见 `backend/.env.example`。密钥只放部署环境或 GitHub Actions secrets，永不提交到仓库，APK 内不含服务商密钥。
