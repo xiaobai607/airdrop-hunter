@@ -277,6 +277,7 @@ fun CommunitySquareScreen(
                         onClick = { showAirdropFilters = true },
                         modifier = Modifier.weight(1f),
                         style = AppButtonStyle.SECONDARY,
+                        heightDp = 40,
                         fontSizeSp = 14
                     )
                     AppChip(context.getString(R.string.community_favorites), favoritesOnly, onClick = { favoritesOnly = !favoritesOnly })
@@ -370,6 +371,7 @@ fun CommunitySquareScreen(
                                 maxLines = 1
                             )
                         }
+                        Spacer(Modifier.width(8.dp))
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Surface(
                                 color = if (!project.isActive) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
