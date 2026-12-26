@@ -13,6 +13,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.ExperimentalMaterialApi
@@ -290,11 +292,32 @@ fun WalletManagerScreen(
             )
         }
 
-        TextButton(
-            onClick = onOpenProjectLibrary,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                .clickable { onOpenProjectLibrary() },
+            shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            elevation = CardDefaults.cardElevation(0.dp)
         ) {
-            Text(context.getString(R.string.wallet_project_library))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    Modifier.size(34.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(9.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Default.FolderOpen, contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(19.dp))
+                }
+                Text(context.getString(R.string.wallet_project_library),
+                    Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.Default.ChevronRight, contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            }
         }
 
         if (connectedAccounts.isNotEmpty()) {
@@ -355,7 +378,11 @@ fun WalletManagerScreen(
             }
             state.wallets.isEmpty() -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 40.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(AppDesignTokens.Radius.Lg.dp))
+                        .androidx.compose.foundation.border(1.dp, MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(AppDesignTokens.Radius.Lg.dp))
+                        .padding(horizontal = 24.dp, vertical = 32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top
                 ) {
