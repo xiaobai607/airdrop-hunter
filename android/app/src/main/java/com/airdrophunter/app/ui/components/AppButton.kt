@@ -40,10 +40,10 @@ fun AppButton(
     fullWidth: Boolean = true,
     heightDp: Int = if (style == AppButtonStyle.TEXT) 48 else AppDesignTokens.Control.ButtonHeight,
     leadingIcon: ImageVector? = null,
-    fontSizeSp: Int = 17
+    fontSizeSp: Int = 15
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(AppDesignTokens.Radius.Md.dp)
+    val shape = RoundedCornerShape(14.dp)
     val active = enabled && !loading
     val background = when (style) {
         AppButtonStyle.PRIMARY -> if (active) colors.primary else colors.primary.copy(alpha = 0.18f)
@@ -53,10 +53,11 @@ fun AppButton(
     }
     val foreground = when (style) {
         AppButtonStyle.PRIMARY -> if (active) colors.onPrimary else colors.primary.copy(alpha = 0.82f)
-        AppButtonStyle.SECONDARY, AppButtonStyle.TEXT -> if (active) colors.primary else colors.onSurfaceVariant
+        AppButtonStyle.SECONDARY -> if (active) colors.onSurface else colors.onSurfaceVariant
+        AppButtonStyle.TEXT -> if (active) colors.primary else colors.onSurfaceVariant
         AppButtonStyle.DANGER -> if (active) colors.onError else colors.error.copy(alpha = 0.82f)
     }
-    val border = if (style == AppButtonStyle.SECONDARY && active) colors.primary.copy(alpha = 0.7f) else Color.Transparent
+    val border = if (style == AppButtonStyle.SECONDARY && active) colors.outline else Color.Transparent
     Box(
         modifier = modifier
             .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
