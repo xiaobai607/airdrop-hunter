@@ -1,10 +1,9 @@
 """Deterministic, evidence-aware campaign scoring and publication tiers."""
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Any, Mapping
 from urllib.parse import urlparse
 
 SCORING_VERSION = "v1"
-PLATFORM_LISTING_STALE_DAYS = 7
 TIERS = {"featured", "ordinary", "observation", "archived"}
 
 
@@ -57,19 +56,6 @@ def evaluate_campaign(
         and official_verified
     )
     low_heat_count = int(item.get("low_heat_success_count") or 0)
-    last_seen_at = item.get("last_seen_at")
-    evaluated_at = item.get("evaluated_at")
-    if not isinstance(evaluated_at, datetime):
-        evaluated_at = datetime.now(timezone.utc)
-    if evaluated_at.tzinfo is None:
-        evaluated_at = evaluated_at.replace(tzinfo=timezone.utc)
-    if isinstance(last_seen_at, datetime) and last_seen_at.tzinfo is None:
-        last_seen_at = last_seen_at.replace(tzinfo=timezone.utc)
-    platform_listing_stale = (
-        trust == "platform_listed"
-        and isinstance(last_seen_at, datetime)
-        and last_seen_at < evaluated_at - timedelta(days=PLATFORM_LISTING_STALE_DAYS)
-    )
 
     market_qualified = None
     if token_address:
@@ -109,9 +95,6 @@ def evaluate_campaign(
     if trust == "platform_listed" and status in {"ended", "expired", "closed"}:
         tier = "archived"
         reasons.append("平台活动已明确结束，立即从公开目录下架")
-    elif platform_listing_stale:
-        tier = "archived"
-        reasons.append(f"平台来源连续 {PLATFORM_LISTING_STALE_DAYS} 天未再次收录，自动下架")
     elif status in {"ended", "expired", "closed"} and retroactive is False:
         tier = "archived"
         reasons.append("活动已结束，且来源明确没有追溯参与机会")
