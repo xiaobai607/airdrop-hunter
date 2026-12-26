@@ -1223,7 +1223,8 @@ fun AccountingCenterScreen(
     modifier: Modifier = Modifier,
     isGuest: Boolean = true,
     onClose: () -> Unit = {},
-    onConnectWallet: () -> Unit = {}
+    onConnectWallet: () -> Unit = {},
+    showClose: Boolean = true
 ) {
     val context = LocalContext.current
     val application = context.applicationContext as AirdropHunterApplication
@@ -1305,7 +1306,7 @@ fun AccountingCenterScreen(
     val pendingBills = remember(pending) { pending.filterNot { it.txHash.startsWith("MOCK-") } }
 
     Column(
-        modifier = modifier.fillMaxWidth().heightIn(max = 760.dp)
+        modifier = modifier.fillMaxSize()
             .navigationBarsPadding().imePadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -1316,7 +1317,7 @@ fun AccountingCenterScreen(
                 Text(stringResource(R.string.acct_center_help),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            AppIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.acct_close_center), onClick = onClose)
+            if (showClose) AppIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.acct_close_center), onClick = onClose)
         }
 
         Surface(
