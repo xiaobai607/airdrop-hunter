@@ -23,12 +23,14 @@ verification:
 - This 7-day rule reflects absence from the source adapter current result window; some providers expose only recent pages, so it is a stale-listing rule rather than proof that the provider deleted the original article.
 - Records are deduplicated by `source_key`; unknown reward/date/KYC/chain fields stay unknown.
 
-Directly listed rows become `AirdropCampaign` records with
-`trust_status="platform_listed"`, `tier="ordinary"`, `is_published=True`,
-`campaign_type="platform_activity"` (DefiLlama: `"potential_airdrop"`,
-status `unknown`). Score recalculation keeps them published while the
-platform link is a safe HTTPS URL, the campaign has not ended, and no
-corroborated risk/source conflict exists. CoinGecko, GitHub Raw and
+Exchange platform activities become `AirdropCampaign` records with
+`trust_status="platform_listed"`, `tier="ordinary"`, and
+`campaign_type="platform_activity"`; they remain visibly unverified and
+link to the official announcement. DefiLlama tokenless protocols are only
+speculative discovery leads: they are retained for provenance but forced to
+`tier="archived"` / `is_published=False` because having no token is not
+evidence of an airdrop campaign. Score recalculation enforces this exclusion
+so a later refresh cannot republish them. CoinGecko, GitHub Raw and
 DexScreener observations still do **not** publish directly; they remain
 review-queue leads. Galxe/Layer3/Zealy are not scraped (Galxe's public
 GraphQL is retired/token-gated).
