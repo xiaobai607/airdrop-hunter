@@ -115,7 +115,7 @@ fun ProfileScreen(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.profile_heading), modifier = Modifier.weight(1f).semantics { heading() },
@@ -170,7 +170,7 @@ fun ProfileScreen(
             Column {
                 val hasLedgerEntries = stats.total_interactions > 0 || stats.ledger_project_count > 0
                 val hasWinRateSample = stats.evaluated_projects > 0
-                Row(Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
                     StatCell(stringResource(R.string.profile_tracked_projects), stats.tracked_projects.toString(), Modifier.weight(1f))
                     Box(Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
                     StatCell(
@@ -180,7 +180,7 @@ fun ProfileScreen(
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(Modifier.fillMaxWidth().heightIn(min = 76.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
                     StatCell(
                         stringResource(R.string.profile_total_gas),
                         if (hasLedgerEntries) String.format(Locale.US, "%.2f", stats.ledger_total_gas_cost) else stringResource(R.string.profile_no_ledger),
