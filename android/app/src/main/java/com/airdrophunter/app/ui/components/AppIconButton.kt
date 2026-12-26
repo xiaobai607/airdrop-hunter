@@ -1,6 +1,7 @@
 package com.airdrophunter.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,8 +25,10 @@ fun AppIconButton(
     haptic: AppHaptic = AppHaptic.LIGHT
 ) {
     Box(
-        modifier = modifier.size(AppDesignTokens.Control.IconHitTarget.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        modifier = modifier.size(40.dp)
+            .background(MaterialTheme.colorScheme.surface,
+                RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant,
                 RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
             .appPressFeedback(
                 onClick = onClick,
@@ -39,9 +42,9 @@ fun AppIconButton(
         Icon(
             icon,
             contentDescription = contentDescription,
-            tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant
+            tint = if (enabled) MaterialTheme.colorScheme.onSurface
                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(21.dp)
         )
     }
 }
