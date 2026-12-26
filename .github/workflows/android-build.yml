@@ -2,18 +2,16 @@ name: Android debug build and backend tests
 
 on:
   push:
-    branches-ignore: [main]
+    branches: ['**']
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
-      - '.github/workflows/**'
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize]
     paths-ignore:
       - 'docs/**'
       - '**/*.md'
-      - '.github/workflows/**'
   workflow_dispatch:
     inputs:
       scope:
@@ -111,6 +109,12 @@ jobs:
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
+          # A workflow change must validate both suites; otherwise CI edits can
+          # silently change the checks without any job running.
+          if grep -Eq '^\.github/workflows/' changed-files.txt; then
+            echo "android=true" >> "$GITHUB_OUTPUT"
+            echo "backend=true" >> "$GITHUB_OUTPUT"
           fi
           if [[ "$EVENT_NAME" == "push" ]] && grep -Fxq 'android/BUILD_APK_NOW' changed-files.txt; then
             echo "apk=true" >> "$GITHUB_OUTPUT"
