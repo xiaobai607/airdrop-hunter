@@ -338,6 +338,7 @@ def test_missing_platform_campaign_archives_only_after_successful_source_window(
         db,
         source_name="okx-announcements",
         active_source_keys=set(),
+        rejected_source_keys=set(),
         now=NOW,
     ))
     assert archived == 1
