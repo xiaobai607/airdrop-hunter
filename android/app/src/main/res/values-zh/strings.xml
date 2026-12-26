@@ -147,6 +147,8 @@
     <string name="home_tron_energy">TRON 能量租赁</string>
     <string name="home_project_library">我的项目库</string>
     <string name="home_card_airdrop_title">空投导航</string>
+    <string name="home_card_campaigns_title">空投活动</string>
+    <string name="home_card_campaigns_subtitle">各平台公开活动，未核实，以原文为准</string>
     <string name="home_card_accounting_title">记账</string>
     <string name="home_card_wallet_title">钱包管理</string>
     <string name="home_card_tron_title">TRON 能量租赁</string>
