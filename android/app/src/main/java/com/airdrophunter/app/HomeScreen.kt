@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -156,6 +157,7 @@ fun HomeScreen(
                 "wallet_management" -> onOpenWallet()
                 "tron_energy" -> onOpenTronEnergy()
                 "accounting" -> onOpenAccounting()
+                "airdrop_campaigns" -> onOpenAirdropCampaigns()
                 "project_library" -> onOpenProjects()
             }
         }
@@ -194,6 +196,7 @@ fun HomeScreen(
                         "tron_energy" -> Icons.Default.Shield
                         "accounting" -> Icons.Default.ReceiptLong
                         "project_library" -> Icons.Default.FolderOpen
+                        "airdrop_campaigns" -> Icons.Default.Public
                         else -> Icons.Default.Search
                     }
                     val iconBackground = MaterialTheme.colorScheme.primaryContainer
@@ -255,7 +258,7 @@ fun HomeScreen(
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         elevation = CardDefaults.cardElevation(0.dp)
                     ) {
-                        if (card.id == "airdrop_navigation") {
+                        if (card.id == "airdrop_navigation" || card.id == "airdrop_campaigns") {
                             Row(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -282,7 +285,7 @@ fun HomeScreen(
                                 }
                                 Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -390,10 +393,10 @@ fun HomeScreen(
                     state.marketError?.startsWith("刚刚刷新过") == true -> context.getString(R.string.home_market_rate_limit)
                     state.marketError != null && state.lastSuccessfulUpdateAt != null -> context.getString(R.string.home_market_error_cached)
                     state.marketCacheStatus == com.airdrophunter.app.data.CacheDisplayStatus.STALE && state.lastSuccessfulUpdateAt != null ->
-                        context.getString(R.string.home_market_cached_at, java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(java.util.Date(state.lastSuccessfulUpdateAt ?: 0L)))
+                        context.getString(R.string.home_market_cached_at, java.text.SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(java.util.Date(state.lastSuccessfulUpdateAt ?: 0L)))
                     state.marketCacheStatus == com.airdrophunter.app.data.CacheDisplayStatus.REFRESHING && state.lastSuccessfulUpdateAt != null ->
                         context.getString(R.string.home_market_refreshing)
-                    state.lastSuccessfulUpdateAt != null -> context.getString(R.string.home_market_updated_at, java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(java.util.Date(state.lastSuccessfulUpdateAt ?: 0L)))
+                    state.lastSuccessfulUpdateAt != null -> context.getString(R.string.home_market_updated_at, java.text.SimpleDateFormat("MM-dd HH:mm:ss", Locale.getDefault()).format(java.util.Date(state.lastSuccessfulUpdateAt ?: 0L)))
                     state.marketError != null -> context.getString(R.string.home_market_unavailable)
                     else -> context.getString(R.string.home_market_waiting)
                 },
@@ -457,7 +460,7 @@ fun HomeScreen(
                 topStart = AppDesignTokens.Radius.Xl.dp,
                 topEnd = AppDesignTokens.Radius.Xl.dp
             ),
-            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+            containerColor = MaterialTheme.colorScheme.surface,
             scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f),
             dragHandle = { BottomSheetDefaults.DragHandle(width = 36.dp, height = 4.dp) }
         ) {
@@ -545,7 +548,7 @@ fun HomeScreen(
                                         },
                                         scale = 0.94f
                                     )
-                                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f))
+                                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
                                     .padding(12.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -710,24 +713,27 @@ private data class HomeDashboardCardSpec(
 private object HomeDashboardLayoutStore {
     private val cardSpecs = mapOf(
         "airdrop_navigation" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 76),
-        "wallet_management" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 120),
-        "tron_energy" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
-        "accounting" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
-        "project_library" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104)
+        "airdrop_campaigns" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 76),
+        "wallet_management" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132),
+        "tron_energy" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132),
+        "accounting" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132),
+        "project_library" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132)
     )
 
     fun layout(id: String): HomeDashboardCardSpec =
-        cardSpecs[id] ?: HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104)
+        cardSpecs[id] ?: HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 132)
 
     val defaults = listOf(
+        HomeDashboardCard("airdrop_campaigns"),
         HomeDashboardCard("airdrop_navigation"),
         HomeDashboardCard("accounting"),
         HomeDashboardCard("wallet_management"),
         HomeDashboardCard("tron_energy"),
     )
-    private val supported = listOf("airdrop_navigation", "accounting", "wallet_management", "tron_energy", "project_library")
+    private val supported = listOf("airdrop_campaigns", "airdrop_navigation", "accounting", "wallet_management", "tron_energy", "project_library")
     fun titleRes(id: String): Int = when (id) {
         "airdrop_navigation" -> R.string.home_card_airdrop_title
+        "airdrop_campaigns" -> R.string.home_card_campaigns_title
         "accounting" -> R.string.home_card_accounting_title
         "wallet_management" -> R.string.home_card_wallet_title
         "tron_energy" -> R.string.home_card_tron_title
@@ -736,6 +742,7 @@ private object HomeDashboardLayoutStore {
     }
     fun subtitleRes(id: String): Int = when (id) {
         "airdrop_navigation" -> R.string.home_card_airdrop_subtitle
+        "airdrop_campaigns" -> R.string.home_card_campaigns_subtitle
         "accounting" -> R.string.home_card_accounting_subtitle
         "wallet_management" -> R.string.home_card_wallet_subtitle
         "tron_energy" -> R.string.home_card_tron_subtitle
@@ -757,11 +764,16 @@ private object HomeDashboardLayoutStore {
         }
         // Keep the accounting shortcut visible for users upgrading from older layouts.
         if (valid.none { it.id == "accounting" }) valid.add(minOf(1, valid.size), HomeDashboardCard("accounting"))
+        // v5: surface the platform airdrop campaigns entry on Home for existing layouts.
+        if (preferences.getInt("layout_version", 0) < 5 && valid.none { it.id == "airdrop_campaigns" }) {
+            valid.add(0, HomeDashboardCard("airdrop_campaigns"))
+            preferences.edit().putInt("layout_version", 5).apply()
+        }
         return valid
     }
     fun save(context: android.content.Context, cards: List<HomeDashboardCard>) {
         val valid = cards.filter { it.id in supported }.distinctBy { it.id }
         context.getSharedPreferences("home_dashboard_layout", android.content.Context.MODE_PRIVATE)
-            .edit().putString("cards", Gson().toJson(valid)).putInt("layout_version", 4).apply()
+            .edit().putString("cards", Gson().toJson(valid)).putInt("layout_version", 5).apply()
     }
 }
