@@ -98,8 +98,10 @@ shot "02-home"
 tap_tab "空投导航" -1; sleep 15; shot "02b-sources"
 adb shell input keyevent 4; sleep 3
 
-tap_tab "空投库" 1; sleep 30; shot "03-airdrop-hub"
-adb shell input swipe 540 1800 540 700 400; sleep 3; shot "04-airdrop-hub-scrolled"
+tap_tab "空投库" 1; sleep 30; shot "03-airdrop-campaigns"
+adb shell input swipe 540 1800 540 700 400; sleep 3; shot "04-airdrop-campaigns-scrolled"
+adb shell input swipe 540 700 540 1800 400; sleep 2
+tap_tab "微社区广场" -1; sleep 20; shot "04b-community-square"
 
 tap_tab "钱包" 2; sleep 12; shot "05-wallet"
 tap_tab "记账中心" 3; sleep 12; shot "06-accounting"
