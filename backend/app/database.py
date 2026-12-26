@@ -62,6 +62,12 @@ def resolve_database_url(environ: Mapping[str, str] | None = None) -> str:
             "DATABASE_URL must resolve to postgresql+asyncpg:// for this async backend."
         )
 
+    # Log only the non-secret database destination; never log credentials or query params.
+    logger.info(
+        "Database target: host=%s database=%s",
+        parsed_url.host,
+        parsed_url.database,
+    )
     logger.info("Database URL validated; SQLAlchemy driver=%s", parsed_url.drivername)
     return database_url
 
