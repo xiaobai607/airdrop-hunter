@@ -539,6 +539,7 @@ private fun AirdropHunterApp(
  * segment so listed projects are reachable in one tap; the community
  * square stays available as the second segment.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AirdropLibraryTab(
     onOpenBinanceOfficial: () -> Unit,
@@ -557,17 +558,33 @@ private fun AirdropLibraryTab(
                 style = MaterialTheme.typography.displayLarge,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                com.airdrophunter.app.ui.components.AppChip(
-                    text = stringResource(R.string.main_overlay_airdrop_events),
-                    selected = !showCommunity,
-                    onClick = { showCommunity = false }
-                )
-                com.airdrophunter.app.ui.components.AppChip(
-                    text = stringResource(R.string.community_square_title),
-                    selected = showCommunity,
-                    onClick = { showCommunity = true }
-                )
+            Row(
+                Modifier.background(MaterialTheme.colorScheme.surfaceVariant,
+                    androidx.compose.foundation.shape.RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                listOf(false to R.string.main_overlay_airdrop_events, true to R.string.community_square_title)
+                    .forEach { (community, labelRes) ->
+                        val selected = showCommunity == community
+                        Surface(
+                            modifier = Modifier.height(36.dp),
+                            color = if (selected) MaterialTheme.colorScheme.surface
+                                else androidx.compose.ui.graphics.Color.Transparent,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(AppDesignTokens.Radius.Full.dp),
+                            shadowElevation = if (selected) 1.dp else 0.dp,
+                            onClick = { showCommunity = community }
+                        ) {
+                            Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                                Text(stringResource(labelRes),
+                                    color = if (selected) MaterialTheme.colorScheme.onSurface
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold
+                                        else androidx.compose.ui.text.font.FontWeight.Medium)
+                            }
+                        }
+                    }
             }
         }
         Box(Modifier.weight(1f)) {
