@@ -47,13 +47,13 @@ fun AirdropCampaignsScreen(
 
     Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(context.getString(R.string.campaigns_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelSmall)
+                        style = MaterialTheme.typography.bodySmall)
                 }
                 AppTextButton(onClick = vm::refresh, enabled = !state.isRefreshing) {
                     Text(if (state.isRefreshing) context.getString(R.string.common_refreshing) else context.getString(R.string.common_refresh), color = MaterialTheme.colorScheme.primary)
@@ -122,8 +122,8 @@ fun AirdropCampaignsScreen(
         } else {
             LazyColumn(
                 Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (state.error != null && state.sourceStatuses.isEmpty()) {
                     item {
@@ -137,8 +137,9 @@ fun AirdropCampaignsScreen(
                 item {
                     Text(
                         context.getString(R.string.campaigns_count, state.items.size),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
                     )
                 }
                 // The Binance entry occupies the first campaign-card slot; no public campaign is removed.
@@ -152,7 +153,7 @@ fun AirdropCampaignsScreen(
                         elevation = CardDefaults.cardElevation(0.dp)
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().padding(16.dp),
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
@@ -207,7 +208,7 @@ private fun CampaignCard(campaign: AirdropCampaignDto, context: Context, onClick
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         elevation = CardDefaults.cardElevation(0.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 verticalAlignment = Alignment.Top,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -216,8 +217,8 @@ private fun CampaignCard(campaign: AirdropCampaignDto, context: Context, onClick
                     campaign.name,
                     Modifier.weight(1f),
                     color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -228,8 +229,9 @@ private fun CampaignCard(campaign: AirdropCampaignDto, context: Context, onClick
                     Text(
                         if (campaign.tier == "featured") context.getString(R.string.campaigns_featured) else context.getString(R.string.campaigns_ordinary),
                         Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelSmall
+                        color = if (campaign.tier == "featured") MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -237,16 +239,16 @@ private fun CampaignCard(campaign: AirdropCampaignDto, context: Context, onClick
                 Text(
                     campaign.description,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 3,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                CampaignTag(campaignSourceLabel(context, campaign))
+                CampaignTag(campaignSourceLabel(context, campaign), emphasized = true)
                 if (isPlatformListed(campaign)) {
                     CampaignTag(context.getString(R.string.campaigns_unverified))
                 }
@@ -270,9 +272,15 @@ private fun CampaignCard(campaign: AirdropCampaignDto, context: Context, onClick
 }
 
 @Composable
-private fun CampaignTag(value: String) {
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(AppDesignTokens.Radius.Full.dp)) {
-        Text(value, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+private fun CampaignTag(value: String, emphasized: Boolean = false) {
+    Surface(
+        color = if (emphasized) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+        shape = RoundedCornerShape(AppDesignTokens.Radius.Full.dp)
+    ) {
+        Text(value, Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+            color = if (emphasized) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Normal)
     }
 }
 
