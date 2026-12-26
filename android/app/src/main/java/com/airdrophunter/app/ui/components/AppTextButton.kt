@@ -3,6 +3,7 @@ package com.airdrophunter.app.ui.components
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ fun AppTextButton(
                     role = Role.Button
                 )
                 .padding(contentPadding),
+            verticalAlignment = Alignment.CenterVertically,
             content = content
         )
     }
