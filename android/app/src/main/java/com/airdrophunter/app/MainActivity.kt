@@ -307,7 +307,7 @@ private fun AirdropHunterApp(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(80.dp)
+                        .height(64.dp)
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.96f))
                 ) {
                     Box(
@@ -471,8 +471,8 @@ private fun AirdropHunterApp(
                         )
                     }
                     route == "tab:1" -> tabStateHolder.SaveableStateProvider("bottom-tab-1") {
-                        CommunitySquareScreen(
-                            modifier = Modifier.fillMaxSize(),
+                        AirdropLibraryTab(
+                            onOpenBinanceOfficial = { activeOverlay = AppOverlay.AIRDROP_HUB },
                             onProjectSelected = { id, name, description ->
                                 selectedCommunityProject = ProjectDto("community:$id", name, description, "tracking", communityOfficialId = id)
                             }
@@ -510,6 +510,7 @@ private fun AirdropHunterApp(
                             modifier = Modifier.fillMaxSize(),
                             isGuest = isGuest,
                             onClose = { tab = 0 },
+                            showClose = false,
                             onConnectWallet = {
                                 reopenAccountingAfterWalletManager = true
                                 launchWalletConnectOnOpen = true
@@ -528,6 +529,58 @@ private fun AirdropHunterApp(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Bottom "Airdrop Hub" tab: platform airdrop campaigns are the default
+ * segment so listed projects are reachable in one tap; the community
+ * square stays available as the second segment.
+ */
+@Composable
+private fun AirdropLibraryTab(
+    onOpenBinanceOfficial: () -> Unit,
+    onProjectSelected: (String, String, String) -> Unit
+) {
+    var showCommunity by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                stringResource(R.string.tab_community),
+                modifier = Modifier.semantics { heading() },
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.displayLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.airdrophunter.app.ui.components.AppChip(
+                    text = stringResource(R.string.main_overlay_airdrop_events),
+                    selected = !showCommunity,
+                    onClick = { showCommunity = false }
+                )
+                com.airdrophunter.app.ui.components.AppChip(
+                    text = stringResource(R.string.community_square_title),
+                    selected = showCommunity,
+                    onClick = { showCommunity = true }
+                )
+            }
+        }
+        Box(Modifier.weight(1f)) {
+            if (showCommunity) {
+                CommunitySquareScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    onProjectSelected = onProjectSelected
+                )
+            } else {
+                AirdropCampaignsScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    onOpenBinanceOfficial = onOpenBinanceOfficial
+                )
             }
         }
     }
