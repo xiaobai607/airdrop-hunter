@@ -1,13 +1,13 @@
 # DropPilot
 
-Airdrop Hunter is an Android-first app for discovering verified airdrop announcements, organizing projects and tasks, tracking public wallet activity, and recording Gas costs and realized rewards.
+Airdrop Hunter is an Android-first app for discovering platform airdrop/activity listings (unverified, linked to the platform original), organizing projects and tasks, tracking public wallet activity, and recording Gas costs and realized rewards.
 
 The authoritative product scope, privacy rules, confirmed UI behavior, implementation status, and next development order live in **[Product Requirements & Progress Ledger](docs/PRODUCT_REQUIREMENTS.md)**. That document is the single source of truth; this README is only a repository and setup guide.
 
 ## Product boundaries
 
-- The primary discovery destination is **空投库**. It displays explicit airdrop campaign/announcement evidence, not a generic token screener or source-monitoring dashboard.
-- Current approved discovery sources are Binance public announcements, CoinGecko Demo API, manually reviewed GitHub Raw lists, and DexScreener public API. CoinGecko/GitHub/DexScreener observations are leads only; they are not proof of an active airdrop.
+- The primary discovery destination is **空投库**. Since 2026-12-26 it lists platform projects/activities directly without airdrop verification: every entry is labelled 未核实 (unverified), passes only a basic safety filter (allowlisted HTTPS platform links, no phishing signals, exchange activities no older than 90 days), and links back to the platform original. Rewards and eligibility are never inferred or promised.
+- Zero-key discovery sources are Binance, OKX, KuCoin and Bybit public announcements/activities, DefiLlama tokenless protocols (potential-airdrop leads only), and DexScreener public API. CoinGecko Demo API and manually reviewed GitHub Raw lists remain opt-in. CoinGecko/GitHub/DexScreener observations are leads only and do not publish directly; they are not proof of an active airdrop.
 - No paid data APIs, paid scraping, paid proxies, paid trials, or hidden metered fallbacks.
 - Personal wallets, detailed personal ledger entries, transaction hashes, private project/task records, and personal P&L remain local-only in this release. Only eligible anonymous/de-identified aggregate contribution data may be sent to the public community service.
 - Registration/login and private cloud restore are not current-release features.
@@ -66,7 +66,7 @@ Never commit API keys, wallet secrets, access tokens, or production credentials.
 ## Current implementation boundaries
 
 - A successful CI run proves only the checks that actually ran. It does not prove physical-device acceptance, current provider availability, production deployment, or backup/restore recovery.
-- CoinGecko, GitHub Raw, and DexScreener observations remain internal discovery leads unless separate explicit campaign evidence is obtained.
+- CoinGecko, GitHub Raw, and DexScreener observations remain internal discovery leads. Binance/OKX/KuCoin/Bybit platform activities and DefiLlama tokenless-protocol leads publish directly as unverified listings after the basic safety filter.
 - The Binance announcement detail page displays the original CMS article body without AI rewriting or invented campaign terms. JavaScript remains disabled in the WebView.
 - Community snapshot generation, Room caching, and CDN client code do not imply that production CDN/storage or scheduled publishing is configured.
 - Production backup/restore drills, monitoring, retention, incident response, and final release acceptance remain operational work.

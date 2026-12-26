@@ -120,6 +120,7 @@ def test_recalculation_is_idempotent_when_decision_has_not_changed():
             "market_signal": "not_applicable",
             "trust_status": "verified",
             "gecko_trending": None,
+            "official_binance_airdrop_evidence": False,
             "bonuses": {"official_url_verified": 10},
         },
         listing_reason="热度达到70，官方链接已核验，KYC条件明确且市场门槛满足或不适用",

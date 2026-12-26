@@ -117,6 +117,10 @@ def test_airdrop_hub_chain_filter_and_sync(monkeypatch):
         source_rows = {row["source_name"]: row for row in source_status.json()}
         assert set(source_rows) == {
             "binance-announcements",
+            "okx-announcements",
+            "kucoin-activities",
+            "bybit-announcements",
+            "defillama-tokenless",
             "coingecko-airdrop-category",
             "github-airdrop-lists",
             "dexscreener-new-pools",

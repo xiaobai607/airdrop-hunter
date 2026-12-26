@@ -1,4 +1,21 @@
 # Airdrop Hunter — Product Requirements & Progress Ledger
+
+# 2026-12-26 — platform direct listing decision (active, overrides verification gates below)
+
+The user approved dropping airdrop verification: search/fetch projects and
+activities from public platforms (Binance, OKX, KuCoin, Bybit) plus
+DefiLlama tokenless-protocol leads, and list them directly in 空投库.
+Entries are labelled 未核实 (unverified), link to the platform original,
+and never promise rewards or eligibility. Only a basic safety filter
+applies (allowlisted HTTPS platform domains, phishing-signal rejection,
+exchange activities no older than 90 days, source-key deduplication).
+This supersedes the older verified-evidence publication gates and the
+four-source-only restriction in the sections below where they conflict;
+privacy boundaries (local-only personal data, non-custodial wallet, no
+seed phrases/private keys) and the zero-cost rule still apply.
+CoinGecko/GitHub Raw/DexScreener remain non-publishing leads. Galxe,
+Layer3 and Zealy are not scraped. Implementation details:
+`backend/AIRDROP_HUB.md`.
 # 2026-11-13 — free airdrop source diagnostics (active)
 
 The user needs to know why the public airdrop catalog is empty or stale without paying for commercial APIs. Keep the existing no-paid-service rule. The importer already records per-source status in the database, but the app previously exposed only an aggregate sync result and did not show which free source succeeded, failed, or is disabled. A sanitized public status endpoint, Android DTO/repository/ViewModel path, and shared expandable source-health panel are now implemented in both the official announcement hub and the main campaign library; backend tests cover the public response shape and disabled optional sources, while an Android repository test covers the new status fetch path. Tests have been authored but not yet run. The DexScreener empty-config fallback now matches the documented zero-key terms `SOL,ETH,USDC` instead of broad `airdrop`.

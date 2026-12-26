@@ -8,7 +8,13 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from sqlalchemy import or_, select
 
-BINANCE_AIRDROP_KEYWORDS = re.compile(r"airdrop|launchpool|hodler|megadrop", re.IGNORECASE)
+# Keep in sync with ACTIVITY_KEYWORDS in airdrop_hub_sync (platform direct
+# listing): activity headlines beyond the old airdrop-only terms.
+BINANCE_AIRDROP_KEYWORDS = re.compile(
+    r"\b(?:airdrop|launchpool|hodler|megadrop|alpha|rewards?|campaign|giveaway|earn|points?|competition|tournament|shares?|prize)\b"
+    r"|空投|奖励|活动|积分",
+    re.IGNORECASE,
+)
 DEXSCREENER_MAX_POOL_AGE_SECONDS = 604800
 DEXSCREENER_MIN_LIQUIDITY_USD = 10000
 

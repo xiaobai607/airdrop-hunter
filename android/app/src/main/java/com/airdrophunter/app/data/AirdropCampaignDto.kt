@@ -3,6 +3,8 @@ package com.airdrophunter.app.data
 data class AirdropCampaignDto(
     val id: String,
     val name: String,
+    val source_name: String? = null,
+    val source_url: String? = null,
     val chain: String? = null,
     val description: String = "",
     val official_url: String? = null,

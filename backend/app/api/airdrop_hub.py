@@ -12,7 +12,8 @@ from app.models import AirdropDiscoverySourceStatus, AirdropProject
 from app.services.airdrop_hub_sync import OBSERVATION, _configured_github_raw_sources, fetch_binance_article_detail, get_sync_status, sync_airdrop_hub
 from app.services.airdrop_campaign_scoring import recalculate_campaign_scores
 
-# Compatibility alias for existing sync route/tests; this is the approved four-source pipeline.
+# Compatibility alias for existing sync route/tests; platform projects are
+# listed directly (unverified), see backend/AIRDROP_HUB.md.
 sync_airdrops = sync_airdrop_hub
 
 router = APIRouter(prefix="/api/airdrops/hub", tags=["airdrop-hub"])
@@ -118,7 +119,11 @@ async def airdrop_hub_source_status(db: AsyncSession = Depends(get_db)) -> list[
         "github-airdrop-lists": bool(_configured_github_raw_sources()),
     }
     definitions = (
-        ("binance-announcements", "Binance 官方公告", True, "未配置 Binance 来源"),
+        ("binance-announcements", "Binance 平台活动", True, "未配置 Binance 来源"),
+        ("okx-announcements", "OKX 平台活动", True, "来源尚未运行"),
+        ("kucoin-activities", "KuCoin 平台活动", True, "来源尚未运行"),
+        ("bybit-announcements", "Bybit 平台活动", True, "来源尚未运行"),
+        ("defillama-tokenless", "DefiLlama 潜在空投线索", True, "来源尚未运行"),
         ("coingecko-airdrop-category", "CoinGecko 空投分类", optional_enabled["coingecko-airdrop-category"], "未配置免费 Demo API Key"),
         ("github-airdrop-lists", "GitHub 人工审核名单", optional_enabled["github-airdrop-lists"], "未配置已审核的 Raw 来源"),
         ("dexscreener-new-pools", "DexScreener 市场线索", True, "来源尚未运行"),

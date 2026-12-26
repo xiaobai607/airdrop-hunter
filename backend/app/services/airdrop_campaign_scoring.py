@@ -30,6 +30,7 @@ def build_campaign_scoring_input(campaign: AirdropCampaign) -> dict:
         "temperature": campaign.temperature,
         "opportunity_score": campaign.opportunity_score,
         "trust_status": campaign.trust_status,
+        "official_url": campaign.official_url,
         "official_url_verified": _has_verified_official_url(campaign),
         "campaign_status": campaign.campaign_status,
         "retroactive_possible": campaign.retroactive_possible,

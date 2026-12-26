@@ -246,13 +246,21 @@ private fun CampaignCard(campaign: AirdropCampaignDto, context: Context, onClick
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                CampaignTag(context.getString(R.string.campaigns_official))
+                CampaignTag(campaignSourceLabel(context, campaign))
+                if (isPlatformListed(campaign)) {
+                    CampaignTag(context.getString(R.string.campaigns_unverified))
+                }
+                if (campaign.campaign_type == "potential_airdrop") {
+                    CampaignTag(context.getString(R.string.campaigns_potential_lead))
+                }
                 CampaignTag(campaign.chain ?: context.getString(R.string.campaigns_chain_unknown))
                 CampaignTag(campaignStatusText(context, campaign.campaign_status))
                 CampaignTag(if (campaign.requires_kyc == true) context.getString(R.string.campaigns_kyc_required) else if (campaign.requires_kyc == false || campaign.is_kyc_free == true) context.getString(R.string.campaigns_kyc_free) else context.getString(R.string.campaigns_kyc_unknown))
             }
             Text(
-                if (campaign.official_url.isNullOrBlank()) context.getString(R.string.campaigns_link_unverified) else context.getString(R.string.campaigns_open_official),
+                if (campaign.official_url.isNullOrBlank()) context.getString(R.string.campaigns_link_unverified)
+                else if (isPlatformListed(campaign)) context.getString(R.string.campaigns_open_platform)
+                else context.getString(R.string.campaigns_open_official),
                 color = if (campaign.official_url.isNullOrBlank()) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f) else MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold
@@ -267,6 +275,28 @@ private fun CampaignTag(value: String) {
         Text(value, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
     }
 }
+
+// Platform projects are listed directly without verification; the card
+// shows the source platform plus an unverified tag instead of claiming an
+// official verified campaign.
+private val platformListedSources = setOf(
+    "binance-announcements", "okx-announcements", "kucoin-activities",
+    "bybit-announcements", "defillama-tokenless"
+)
+
+private fun isPlatformListed(campaign: AirdropCampaignDto): Boolean =
+    campaign.source_name in platformListedSources
+
+private fun campaignSourceLabel(context: Context, campaign: AirdropCampaignDto): String =
+    when (campaign.source_name) {
+        "binance-announcements" -> "Binance"
+        "okx-announcements" -> "OKX"
+        "kucoin-activities" -> "KuCoin"
+        "bybit-announcements" -> "Bybit"
+        "defillama-tokenless" -> "DefiLlama"
+        "binance-crypto-airdrop", null -> context.getString(R.string.campaigns_official)
+        else -> campaign.source_name.orEmpty()
+    }
 
 private fun campaignStatusText(context: Context, status: String): String = when (status) {
     "upcoming" -> context.getString(R.string.campaign_status_upcoming)

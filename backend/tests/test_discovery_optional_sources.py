@@ -10,6 +10,10 @@ def test_discovery_sources_default_to_no_key_public_providers(monkeypatch):
     assert [name for name, _url, _fetcher in sources] == [
         "dexscreener-new-pools",
         "binance-announcements",
+        "okx-announcements",
+        "kucoin-activities",
+        "bybit-announcements",
+        "defillama-tokenless",
     ]
 
 
@@ -22,20 +26,24 @@ def test_credentialed_and_approved_sources_are_opt_in(monkeypatch):
     assert {name for name, _url, _fetcher in sources} == {
         "dexscreener-new-pools",
         "binance-announcements",
+        "okx-announcements",
+        "kucoin-activities",
+        "bybit-announcements",
+        "defillama-tokenless",
         "coingecko-airdrop-category",
         "github-airdrop-lists",
     }
 
 
 
-def test_dexscreener_query_uses_airdrop_when_variable_is_absent_or_blank(monkeypatch):
+def test_dexscreener_query_uses_default_terms_when_variable_is_absent_or_blank(monkeypatch):
     from app.services.airdrop_hub_sync import _configured_dexscreener_search_queries
 
     monkeypatch.delenv("DEXSCREENER_SEARCH_QUERIES", raising=False)
-    assert _configured_dexscreener_search_queries() == ["airdrop"]
+    assert _configured_dexscreener_search_queries() == ["SOL", "ETH", "USDC"]
 
     monkeypatch.setenv("DEXSCREENER_SEARCH_QUERIES", " ,   , ")
-    assert _configured_dexscreener_search_queries() == ["airdrop"]
+    assert _configured_dexscreener_search_queries() == ["SOL", "ETH", "USDC"]
 
 
 def test_dexscreener_query_keeps_configured_terms_and_deduplicates(monkeypatch):

@@ -304,6 +304,9 @@
     <string name="campaigns_kyc_unknown">KYC 未知</string>
     <string name="campaigns_link_unverified">官方链接待核验</string>
     <string name="campaigns_open_official">打开官方活动 ↗</string>
+    <string name="campaigns_unverified">未核实</string>
+    <string name="campaigns_open_platform">打开平台原文 ↗</string>
+    <string name="campaigns_potential_lead">潜在空投线索</string>
     <string name="campaign_status_upcoming">即将开始</string>
     <string name="campaign_status_ongoing">进行中</string>
     <string name="campaign_status_snapshot">快照相关</string>

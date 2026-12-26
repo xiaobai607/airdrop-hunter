@@ -37,7 +37,7 @@ def test_retired_web3_discover_source_remains_untrusted(monkeypatch):
 
 def test_public_airdrop_feed_schema_hides_internal_source_metadata():
     fields = AirdropHubItem.model_fields
-    assert set(fields) == {"id", "name", "chain", "description", "status", "link"}
+    assert set(fields) == {"id", "name", "chain", "description", "status", "link", "published_at"}
     assert "data_source" not in fields
     assert "trust_level" not in fields
     assert "publication_status" not in fields
@@ -60,7 +60,7 @@ def test_binance_announcement_headlines_are_imported_as_observation_leads():
     assert rows[0]["source_name"] == "binance-announcements"
     assert rows[0]["trust_level"] == "TRUST_LEVEL_0"
     assert rows[0]["publication_status"] == "OBSERVATION"
-    assert rows[0]["status"] == "待核实"
+    assert rows[0]["status"] == "未核实"
 
 
 def test_binance_latest_activities_requires_airdrop_keyword():

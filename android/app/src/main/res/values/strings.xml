@@ -306,6 +306,9 @@
     <string name="campaigns_kyc_unknown">KYC unknown</string>
     <string name="campaigns_link_unverified">Official link pending verification</string>
     <string name="campaigns_open_official">Open official campaign ↗</string>
+    <string name="campaigns_unverified">Unverified</string>
+    <string name="campaigns_open_platform">Open platform original ↗</string>
+    <string name="campaigns_potential_lead">Potential airdrop lead</string>
     <string name="campaign_status_upcoming">Upcoming</string>
     <string name="campaign_status_ongoing">Ongoing</string>
     <string name="campaign_status_snapshot">Snapshot</string>

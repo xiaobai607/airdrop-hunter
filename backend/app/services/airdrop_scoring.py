@@ -1,5 +1,6 @@
 """Deterministic, evidence-aware campaign scoring and publication tiers."""
 from typing import Any, Mapping
+from urllib.parse import urlparse
 
 SCORING_VERSION = "v1"
 TIERS = {"featured", "ordinary", "observation", "archived"}
@@ -102,6 +103,24 @@ def evaluate_campaign(
     elif source_conflict:
         tier = "observation"
         reasons.append("来源信息存在冲突，等待核验")
+    elif trust == "platform_listed":
+        # Platform direct listing (2026-12-26): unverified platform
+        # projects/activities publish as ordinary when the link back to
+        # the platform original is a safe HTTPS URL and the campaign has
+        # not ended. This is not verification.
+        parsed_url = urlparse(str(item.get("official_url") or "").strip())
+        safe_platform_url = bool(
+            parsed_url.scheme == "https"
+            and parsed_url.hostname
+            and not parsed_url.username
+            and not parsed_url.password
+        )
+        if safe_platform_url and status not in {"ended", "expired", "closed"}:
+            tier = "ordinary"
+            reasons.append("未核实平台直上：来自平台公开项目/活动，仅做基础安全过滤，奖励与资格以平台原文为准")
+        else:
+            tier = "observation"
+            reasons.append("平台直上记录缺少安全链接或活动已结束，保留观察状态")
     elif trust in {"unverified", "low_confidence", "conflicted"}:
         tier = "observation"
         reasons.append("项目可信度尚未达到公开推荐标准")

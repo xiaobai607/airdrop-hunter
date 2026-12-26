@@ -2,9 +2,58 @@
 
 This document describes the active importer, not the retired public-search/RSS experiments. The Android app reads normalized records from the backend; it does not scrape arbitrary websites.
 
+## Platform direct listing (2026-12-26 decision)
+
+The library no longer waits for airdrop verification. Projects and
+activities found on public platforms are listed directly, labelled
+**unverified** （未核实）, and link back to the platform original; rewards
+and eligibility are whatever the platform page says and are never inferred
+or promised. Only a basic safety filter gates publication — this is not
+verification:
+
+- HTTPS links only, on the platform's own allowlisted domain
+  (Binance/OKX/KuCoin/Bybit). DefiLlama protocol homepages cannot be
+  allowlisted, so they must be HTTPS with a real public hostname (no IP
+  literal, no localhost) and are labelled potential-airdrop leads.
+- Titles/descriptions containing phishing signals (`seed phrase`,
+  `private key`, 助记词， 私钥， `connect wallet to claim`) are dropped.
+- Exchange activities published more than 90 days ago are not listed, so
+  stale announcement categories cannot flood the library.
+- Records are deduplicated by `source_key`; unknown reward/date/KYC/chain
+  fields stay unknown.
+
+Directly listed rows become `AirdropCampaign` records with
+`trust_status="platform_listed"`, `tier="ordinary"`, `is_published=True`,
+`campaign_type="platform_activity"` (DefiLlama: `"potential_airdrop"`,
+status `unknown`). Score recalculation keeps them published while the
+platform link is a safe HTTPS URL, the campaign has not ended, and no
+corroborated risk/source conflict exists. CoinGecko, GitHub Raw and
+DexScreener observations still do **not** publish directly; they remain
+review-queue leads. Galxe/Layer3/Zealy are not scraped (Galxe's public
+GraphQL is retired/token-gated).
+
 ## Active source adapters
 
-The scheduled sync calls four isolated adapters:
+The scheduled sync calls isolated adapters. Zero-key defaults:
+Binance, OKX, KuCoin, Bybit, DefiLlama and DexScreener. CoinGecko and
+GitHub Raw remain opt-in.
+
+0. **OKX announcements** (`okx-announcements`) — public
+   `GET https://www.okx.com/api/v5/support/announcements`, first three
+   pages, activity-keyword filtered (delistings/maintenance excluded).
+   Activities are sparse in this feed, so an empty round is normal and
+   isolated.
+   **KuCoin activities** (`kucoin-activities`) — public
+   `GET https://api.kucoin.com/api/v3/announcements?annType=activities`.
+   **Bybit announcements** (`bybit-announcements`) — public
+   `GET https://api.bybit.com/v5/announcements/index`; some regions get
+   HTTP 403, which fails isolated without blocking other sources.
+   **DefiLlama tokenless protocols** (`defillama-tokenless`) — public
+   `GET https://api.llama.fi/protocols`; protocols with no token symbol
+   and no CoinGecko id, TVL above USD 1M, noisy categories excluded
+   (CEX/Bridge/Chain/Canonical Bridge/Liquid Staking/RWA), top 30 by TVL.
+   These are potential-airdrop leads only: not having a token does not
+   mean an airdrop will happen.
 
 1. **Binance official CMS announcements** — reads the configured Binance CMS announcement categories. Records are announcement leads, not an inferred campaign database. The app displays the official headline and original link; the detail endpoint retrieves the original Binance article body.
 2. **CoinGecko Airdrop category** — requires `COINGECKO_DEMO_API_KEY`. Category/market rows are token discovery observations only. A token appearing in this category is not proof of a currently claimable airdrop.
@@ -55,12 +104,12 @@ Binance CMS access does not require an API key. CoinGecko requires the Demo key.
 
 ## API
 
-- `GET /api/airdrops/hub` — Binance announcement leads only.
+- `GET /api/airdrops/hub` — Binance announcement leads only (kept Binance-specific so the Android announcement detail page keeps working; platform listings are served by `GET /api/airdrop-campaigns`).
 - `GET /api/airdrops/hub?chain=Solana` — SQL-filtered results; Binance announcements currently use `Unknown` chain unless the source explicitly supplies one.
 - `GET /api/airdrops/hub/{id}` — fetches the original Binance CMS article body and metadata.
 - `GET /api/airdrops/hub/status` — latest in-process sync status.
-- `GET /api/airdrops/hub/sources/status` — public, sanitized status for the four approved source adapters (enabled/disabled, last attempt/success, item count, and a short error class). It never returns source URLs, credentials, provider response bodies, or admin review candidates.
-- `POST /api/airdrops/hub/refresh` and compatibility alias `POST /api/airdrops/sync` — trigger the same four-source sync, subject to rate limits. The scheduled GitHub workflow invokes the importer only when `AIRDROP_DISCOVERY_SYNC_ENABLED=true` and `DATABASE_URL` is configured.
+- `GET /api/airdrops/hub/sources/status` — public, sanitized status for the source adapters (enabled/disabled, last attempt/success, item count, and a short error class). It never returns source URLs, credentials, provider response bodies, or admin review candidates.
+- `POST /api/airdrops/hub/refresh` and compatibility alias `POST /api/airdrops/sync` — trigger the same platform sync, subject to rate limits. The scheduled GitHub workflow invokes the importer only when `AIRDROP_DISCOVERY_SYNC_ENABLED=true` and `DATABASE_URL` is configured.
 
 ## Scheduled import
 
@@ -70,7 +119,7 @@ From the repository's `backend` directory:
 python -m scripts.sync_airdrop_hub
 ```
 
-The script runs the four-source catalog sync, then attempts campaign market enrichment and score recalculation as separate steps. A failure in one enrichment step is logged without fabricating an airdrop record. Configure a daily Render Cron Job only if the deployment is intended to run this script; this document does not claim that a production cron is already configured.
+The script runs the platform catalog sync, then attempts campaign market enrichment and score recalculation as separate steps. A failure in one enrichment step is logged without fabricating an airdrop record. Configure a daily Render Cron Job only if the deployment is intended to run this script; this document does not claim that a production cron is already configured.
 
 ## Validation boundary
 

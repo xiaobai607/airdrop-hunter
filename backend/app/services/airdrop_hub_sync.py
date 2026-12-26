@@ -1,10 +1,11 @@
 import hashlib
+import ipaddress
 import json
 from html.parser import HTMLParser
 import logging
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import unquote, urlparse
 
@@ -73,7 +74,7 @@ TRUST_LEVEL_0 = "TRUST_LEVEL_0"
 TRUST_LEVEL_1 = "TRUST_LEVEL_1"
 OBSERVATION = "OBSERVATION"
 PUBLISHED_SAFE = "PUBLISHED_SAFE"
-SOURCE_LABELS = {"binance-announcements": "Binance Announcements", "coingecko-airdrop-category": "CoinGecko Airdrop Category", "github-airdrop-lists": "GitHub Open-source Lists", "dexscreener-new-pools": "DexScreener New Active Pools"}
+SOURCE_LABELS = {"binance-announcements": "Binance Announcements", "coingecko-airdrop-category": "CoinGecko Airdrop Category", "github-airdrop-lists": "GitHub Open-source Lists", "dexscreener-new-pools": "DexScreener New Active Pools", "okx-announcements": "OKX Announcements", "kucoin-activities": "KuCoin Activities", "bybit-announcements": "Bybit Announcements", "defillama-tokenless": "DefiLlama Tokenless Protocols"}
 
 def _source_publication_state(source_name: str) -> tuple[str, str]:
     if source_name in TRUSTED_AIRDROP_PROVIDER_LABELS:
@@ -265,7 +266,7 @@ def _normalize_binance_announcements(payload: Any, *, catalog_id: int) -> list[d
             if not safe_code or safe_code != code:
                 continue
             published_at = _parse_binance_published_at(article.get("releaseDate"))
-            records.append({
+            record = {
                 "source_key": f"binance:{safe_code}"[:240],
                 "name": title[:180],
                 "published_at": published_at,
@@ -279,7 +280,23 @@ def _normalize_binance_announcements(payload: Any, *, catalog_id: int) -> list[d
                 "catalog_id": catalog_id,
                 "catalog_name": str(catalog.get("catalogName") or "")[:120],
                 "_raw_payload": article,
-            })
+            }
+            # Direct listing: Crypto Airdrop catalog entries and activity
+            # headlines from Latest Activities go straight to the library
+            # (still labelled unverified); other announcements stay leads.
+            if catalog_id == 128 or _is_activity_text(title):
+                record["_platform_listing"] = {
+                    "platform_label": "Binance",
+                    "campaign_type": "platform_activity",
+                    "campaign_status": "ongoing",
+                    "starts_at": None,
+                    "ends_at": None,
+                }
+                record["description"] = (
+                    "未核实：来自 Binance 平台公开项目/活动，奖励与资格以平台原文为准。"
+                )
+                record["status"] = "未核实"
+            records.append(record)
     return records
 
 
@@ -475,6 +492,374 @@ async def _fetch_binance_observations(client: httpx.AsyncClient) -> list[dict[st
 
 def _observation_record(source_name: str, source_key: str, name: str, link: str, description: str, chain: str = 'Unknown', status: str = '待核实') -> dict[str, str]:
     return {'source_key': source_key[:240], 'name': name[:180], 'chain': chain[:80], 'description': description[:10000], 'status': status[:40], 'link': link[:1000], 'source_name': source_name, 'trust_level': TRUST_LEVEL_0, 'publication_status': OBSERVATION}
+
+
+# --- Platform direct listing (2026-12-26 decision) ---------------------------
+# Platform projects/activities are listed directly without airdrop
+# verification. Only a basic safety filter applies: HTTPS links on the
+# platform's own domain, no obvious phishing signals, and exchange
+# activities no older than 90 days. Everything is labelled unverified and
+# links back to the platform original; rewards/eligibility are never
+# inferred.
+PLATFORM_LABELS = {
+    "binance-announcements": "Binance",
+    "okx-announcements": "OKX",
+    "kucoin-activities": "KuCoin",
+    "bybit-announcements": "Bybit",
+    "defillama-tokenless": "DefiLlama",
+}
+PLATFORM_HOSTS = {
+    "binance-announcements": {"binance.com", "www.binance.com"},
+    "okx-announcements": {"okx.com", "www.okx.com"},
+    "kucoin-activities": {"kucoin.com", "www.kucoin.com"},
+    "bybit-announcements": {"bybit.com", "www.bybit.com", "announcements.bybit.com"},
+}
+ACTIVITY_KEYWORDS = re.compile(
+    r"\b(?:airdrop|launchpool|hodler|megadrop|alpha|rewards?|campaign|giveaway|earn|points?|competition|tournament|shares?|prize)\b"
+    r"|空投|奖励|活动|积分",
+    re.IGNORECASE,
+)
+ACTIVITY_EXCLUDE_KEYWORDS = re.compile(
+    r"\b(?:delist\w*|maintenance|suspend\w*|removal)\b|下线|维护|暂停|移除",
+    re.IGNORECASE,
+)
+PHISHING_SIGNALS = re.compile(
+    r"seed\s*phrase|private\s*key|connect\s+(?:your\s+)?wallet\s+to\s+claim|助记词|私钥",
+    re.IGNORECASE,
+)
+PLATFORM_ACTIVITY_MAX_AGE_DAYS = 90
+DEFILLAMA_EXCLUDED_CATEGORIES = {
+    "cex", "bridge", "chain", "canonical bridge", "liquid staking", "rwa",
+}
+
+
+def _is_activity_text(*parts: Any) -> bool:
+    text = " ".join(str(part or "") for part in parts)
+    if ACTIVITY_EXCLUDE_KEYWORDS.search(text):
+        return False
+    return bool(ACTIVITY_KEYWORDS.search(text))
+
+
+def _has_phishing_signal(*parts: Any) -> bool:
+    text = " ".join(str(part or "") for part in parts)
+    return bool(PHISHING_SIGNALS.search(text))
+
+
+def _is_safe_platform_url(source_name: str, value: Any) -> bool:
+    url = _valid_http_url(value)
+    if not url:
+        return False
+    host = (urlparse(url).hostname or "").lower()
+    allowed = PLATFORM_HOSTS.get(source_name)
+    if allowed is not None:
+        return host in allowed
+    # DefiLlama protocol homepages cannot be allowlisted; require a real
+    # public hostname (no IP literal, no localhost).
+    if host in {"localhost"} or host.endswith(".local"):
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return False
+    except ValueError:
+        return "." in host
+
+
+def _platform_record(
+    source_name: str,
+    source_key: str,
+    name: str,
+    link: str,
+    *,
+    campaign_type: str = "platform_activity",
+    campaign_status: str = "ongoing",
+    published_at: datetime | None = None,
+    chain: str = "Unknown",
+    extra_description: str = "",
+    starts_at: datetime | None = None,
+    ends_at: datetime | None = None,
+    raw_payload: Any = None,
+) -> dict[str, Any]:
+    label = PLATFORM_LABELS.get(source_name, source_name)
+    description = (
+        f"未核实：来自 {label} 平台公开项目/活动，奖励与资格以平台原文为准。"
+    )
+    if extra_description:
+        description = f"{description} {extra_description}"
+    record = _observation_record(
+        source_name, source_key, name, link, description, chain, "未核实"
+    )
+    record["published_at"] = published_at
+    record["source_url"] = link
+    record["_platform_listing"] = {
+        "platform_label": label,
+        "campaign_type": campaign_type,
+        "campaign_status": campaign_status,
+        "starts_at": starts_at,
+        "ends_at": ends_at,
+    }
+    if raw_payload is not None:
+        record["_raw_payload"] = raw_payload
+    return record
+
+
+def _platform_listing_rejection(record: dict[str, Any], *, now: datetime) -> str | None:
+    """Basic safety filter for direct listing; this is not verification."""
+    listing = record.get("_platform_listing")
+    if not isinstance(listing, dict):
+        return "not_platform_record"
+    source_name = str(record.get("source_name") or "")
+    if not _is_safe_platform_url(source_name, record.get("link")):
+        return "unsafe_or_non_allowlisted_url"
+    if _has_phishing_signal(record.get("name"), record.get("description")):
+        return "phishing_signal"
+    if listing.get("campaign_type") == "platform_activity":
+        published_at = record.get("published_at")
+        if not isinstance(published_at, datetime):
+            return "missing_published_at"
+        if published_at < now - timedelta(days=PLATFORM_ACTIVITY_MAX_AGE_DAYS):
+            return "activity_older_than_90_days"
+        if published_at > now + timedelta(days=7):
+            return "published_at_in_future"
+    return None
+
+
+def _url_source_key(prefix: str, url: str) -> str:
+    digest = hashlib.sha256(url.encode("utf-8")).hexdigest()[:24]
+    return f"{prefix}:{digest}"
+
+
+def _normalize_okx_announcements(payload: Any) -> list[dict[str, Any]]:
+    data = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(data, list):
+        return []
+    rows: list[dict[str, Any]] = []
+    for group in data:
+        details = group.get("details") if isinstance(group, dict) else None
+        if not isinstance(details, list):
+            continue
+        for item in details:
+            if not isinstance(item, dict):
+                continue
+            title = str(item.get("title") or "").strip()
+            url = _valid_http_url(item.get("url"))
+            ann_type = str(item.get("annType") or "")
+            if not title or not url:
+                continue
+            if not _is_activity_text(title) or ACTIVITY_EXCLUDE_KEYWORDS.search(ann_type):
+                continue
+            rows.append(_platform_record(
+                "okx-announcements",
+                _url_source_key("okx", url),
+                title,
+                url,
+                published_at=_parse_binance_published_at(item.get("pTime")),
+                extra_description=f"OKX 公告类型：{ann_type}。" if ann_type else "",
+                raw_payload=item,
+            ))
+    return rows[:50]
+
+
+def _strip_html_text(value: Any) -> str:
+    text = re.sub(r"<[^>]+>", " ", str(value or ""))
+    return " ".join(text.split())[:500]
+
+
+def _normalize_kucoin_activities(payload: Any) -> list[dict[str, Any]]:
+    data = payload.get("data") if isinstance(payload, dict) else None
+    items = data.get("items") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        return []
+    rows: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("annTitle") or "").strip()
+        url = _valid_http_url(item.get("annUrl"))
+        ann_id = str(item.get("annId") or "").strip()
+        if not title or not url:
+            continue
+        # The query already scopes to annType=activities; only drop obvious
+        # non-activity notices (delisting/maintenance) here.
+        if ACTIVITY_EXCLUDE_KEYWORDS.search(title):
+            continue
+        rows.append(_platform_record(
+            "kucoin-activities",
+            f"kucoin:{ann_id}"[:240] if ann_id else _url_source_key("kucoin", url),
+            title,
+            url,
+            published_at=_parse_binance_published_at(item.get("cTime")),
+            extra_description=_strip_html_text(item.get("annDesc")),
+            raw_payload=item,
+        ))
+    return rows[:50]
+
+
+def _normalize_bybit_announcements(payload: Any) -> list[dict[str, Any]]:
+    result = payload.get("result") if isinstance(payload, dict) else None
+    items = result.get("list") if isinstance(result, dict) else None
+    if not isinstance(items, list):
+        return []
+    rows: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()
+        url = _valid_http_url(item.get("url"))
+        if not title or not url:
+            continue
+        tags = item.get("tags")
+        tag_text = " ".join(str(tag) for tag in tags) if isinstance(tags, list) else str(tags or "")
+        ann_type = str(item.get("type") or "")
+        if not _is_activity_text(title, tag_text) or ACTIVITY_EXCLUDE_KEYWORDS.search(ann_type):
+            continue
+        rows.append(_platform_record(
+            "bybit-announcements",
+            _url_source_key("bybit", url),
+            title,
+            url,
+            published_at=_parse_binance_published_at(item.get("publishTime")),
+            starts_at=_parse_binance_published_at(item.get("startDate")),
+            ends_at=_parse_binance_published_at(item.get("endDate")),
+            extra_description=f"Bybit 公告类型：{ann_type}。" if ann_type else "",
+            raw_payload=item,
+        ))
+    return rows[:50]
+
+
+def _normalize_defillama_tokenless(payload: Any, *, limit: int = 30) -> list[dict[str, Any]]:
+    if not isinstance(payload, list):
+        return []
+    candidates: list[tuple[float, dict[str, Any]]] = []
+    for item in payload:
+        if not isinstance(item, dict):
+            continue
+        symbol = item.get("symbol")
+        if symbol not in (None, "", "-"):
+            continue
+        if item.get("gecko_id"):
+            continue
+        category = str(item.get("category") or "").strip()
+        if category.casefold() in DEFILLAMA_EXCLUDED_CATEGORIES:
+            continue
+        try:
+            tvl = float(item.get("tvl"))
+        except (TypeError, ValueError):
+            continue
+        if tvl <= 1_000_000:
+            continue
+        name = str(item.get("name") or "").strip()
+        url = _valid_http_url(item.get("url"))
+        if not name or not url or not _is_safe_platform_url("defillama-tokenless", url):
+            continue
+        candidates.append((tvl, item))
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    rows: list[dict[str, Any]] = []
+    for tvl, item in candidates[: max(1, min(int(limit), 30))]:
+        name = str(item.get("name") or "").strip()
+        url = _valid_http_url(item.get("url")) or ""
+        slug = str(item.get("slug") or item.get("id") or "").strip()
+        category = str(item.get("category") or "").strip()
+        rows.append(_platform_record(
+            "defillama-tokenless",
+            f"defillama:{slug}"[:240] if slug else _url_source_key("defillama", url),
+            f"{name}（潜在空投线索）",
+            url,
+            campaign_type="potential_airdrop",
+            campaign_status="unknown",
+            chain=str(item.get("chain") or "Unknown")[:80],
+            extra_description=(
+                f"DefiLlama 收录的未发币协议（TVL 约 ${tvl:,.0f}"
+                f"{'，类别 ' + category if category else ''}）；"
+                "未发币不代表会空投，不保证任何奖励。"
+            ),
+            raw_payload={
+                "name": name, "slug": slug, "category": category,
+                "tvl": tvl, "chain": item.get("chain"), "url": url,
+            },
+        ))
+    return rows
+
+
+async def _fetch_platform_json(
+    client: httpx.AsyncClient,
+    url: str,
+    *,
+    params: dict[str, Any] | None = None,
+    max_bytes: int = 5_000_000,
+    timeout_seconds: float = 20.0,
+) -> Any:
+    response = await client.get(
+        url,
+        params=params,
+        timeout=httpx.Timeout(timeout_seconds),
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept": "application/json",
+        },
+    )
+    response.raise_for_status()
+    if len(response.content) > max_bytes:
+        raise ValueError(f"Platform response exceeds {max_bytes} byte safety limit")
+    return response.json()
+
+
+async def _fetch_okx_observations(client: httpx.AsyncClient) -> list[dict[str, Any]]:
+    # OKX mixes activities into the general announcement feed (20 per page),
+    # so scan the first three pages; later-page failures keep earlier rows.
+    rows: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for page in (1, 2, 3):
+        try:
+            payload = await _fetch_platform_json(
+                client,
+                "https://www.okx.com/api/v5/support/announcements",
+                params={"page": page},
+            )
+        except (httpx.HTTPError, ValueError, TypeError):
+            if page == 1:
+                raise
+            break
+        for row in _normalize_okx_announcements(payload):
+            if row["source_key"] not in seen:
+                seen.add(row["source_key"])
+                rows.append(row)
+    return rows[:50]
+
+
+async def _fetch_kucoin_observations(client: httpx.AsyncClient) -> list[dict[str, Any]]:
+    payload = await _fetch_platform_json(
+        client,
+        "https://api.kucoin.com/api/v3/announcements",
+        params={
+            "currentPage": 1, "pageSize": 20,
+            "annType": "activities", "lang": "en_US",
+        },
+    )
+    return _normalize_kucoin_activities(payload)
+
+
+async def _fetch_bybit_observations(client: httpx.AsyncClient) -> list[dict[str, Any]]:
+    payload = await _fetch_platform_json(
+        client,
+        "https://api.bybit.com/v5/announcements/index",
+        params={"locale": "en-US", "limit": 20},
+    )
+    return _normalize_bybit_announcements(payload)
+
+
+async def _fetch_defillama_observations(client: httpx.AsyncClient) -> list[dict[str, Any]]:
+    # The full protocol list is several MB; cap it and keep only the top 30
+    # tokenless candidates instead of writing every protocol to the database.
+    payload = await _fetch_platform_json(
+        client,
+        "https://api.llama.fi/protocols",
+        max_bytes=25_000_000,
+        timeout_seconds=30.0,
+    )
+    return _normalize_defillama_tokenless(payload)
 
 def _normalize_coingecko_categories(payload: Any) -> list[dict[str, str]]:
     """Normalize CoinGecko category IDs across the API's documented field names."""
@@ -976,6 +1361,69 @@ async def _upsert_binance_airdrop_campaign(
     return is_new
 
 
+async def _upsert_platform_campaign(
+    db: AsyncSession,
+    *,
+    record: dict[str, Any],
+    now: datetime,
+) -> bool:
+    """List a platform project/activity directly, labelled unverified.
+
+    Only the basic safety filter gates publication; reward, eligibility,
+    dates, KYC and chain stay unknown unless the platform supplied them.
+    """
+    if _platform_listing_rejection(record, now=now) is not None:
+        return False
+    listing = record["_platform_listing"]
+    source_name = str(record.get("source_name") or "")
+    source_key = str(record.get("source_key") or "")[:240]
+    official_url = _valid_http_url(record.get("link"))
+    title = str(record.get("name") or "").strip()[:240]
+    if not source_key or not official_url or not title:
+        return False
+
+    campaign = await db.scalar(
+        select(AirdropCampaign).where(AirdropCampaign.source_key == source_key)
+    )
+    if campaign is not None and str(campaign.trust_status or "").lower() == "verified":
+        # Never downgrade an evidence-backed campaign to a direct listing.
+        return False
+    label = str(listing.get("platform_label") or PLATFORM_LABELS.get(source_name, source_name))
+    chain = str(record.get("chain") or "").strip()
+    is_new = campaign is None
+    if campaign is None:
+        campaign = AirdropCampaign(source_key=source_key)
+        db.add(campaign)
+    campaign.source_name = source_name
+    campaign.source_url = official_url
+    campaign.name = title
+    campaign.chain = chain if chain and chain.lower() != "unknown" else None
+    campaign.description = str(record.get("description") or "")[:10000]
+    campaign.official_url = official_url
+    campaign.campaign_type = str(listing.get("campaign_type") or "platform_activity")
+    campaign.campaign_status = str(listing.get("campaign_status") or "unknown")
+    if isinstance(listing.get("starts_at"), datetime):
+        campaign.starts_at = listing["starts_at"]
+    if isinstance(listing.get("ends_at"), datetime):
+        campaign.ends_at = listing["ends_at"]
+    campaign.trust_status = "platform_listed"
+    campaign.last_source_success_at = now
+    campaign.last_seen_at = now
+    if campaign.corroborated_risk or campaign.source_conflict:
+        campaign.tier = "observation"
+        campaign.is_published = False
+        campaign.listing_reason = "存在风险或来源冲突记录，暂停平台直上"
+    else:
+        campaign.tier = "ordinary"
+        campaign.is_published = True
+        campaign.listing_reason = (
+            f"未核实平台直上：来自 {label} 平台公开项目/活动，"
+            "仅做基础安全过滤，奖励与资格以平台原文为准"
+        )
+    await db.flush()
+    return is_new
+
+
 async def _upsert_discovery_candidate(
     db: AsyncSession,
     *,
@@ -1126,6 +1574,8 @@ async def _upsert_source_records(db: AsyncSession, source_name: str, source_url:
                     detail=campaign_detail,
                     now=now,
                 )
+            elif record.get("_platform_listing"):
+                await _upsert_platform_campaign(db, record=record, now=now)
             candidate_key = _candidate_source_key(source_name, str(record.get("source_key") or ""))
             candidate = await db.scalar(
                 select(AirdropDiscoveryCandidate).where(AirdropDiscoveryCandidate.source_key == candidate_key)
@@ -1159,6 +1609,10 @@ def _configured_discovery_sources() -> list[tuple[str, str, Any]]:
     sources: list[tuple[str, str, Any]] = [
         ('dexscreener-new-pools', 'https://api.dexscreener.com/latest/dex/search', _fetch_dexscreener_observations),
         ('binance-announcements', BINANCE_CMS_SOURCE, _fetch_binance_observations),
+        ('okx-announcements', 'https://www.okx.com/api/v5/support/announcements', _fetch_okx_observations),
+        ('kucoin-activities', 'https://api.kucoin.com/api/v3/announcements', _fetch_kucoin_observations),
+        ('bybit-announcements', 'https://api.bybit.com/v5/announcements/index', _fetch_bybit_observations),
+        ('defillama-tokenless', 'https://api.llama.fi/protocols', _fetch_defillama_observations),
     ]
     if os.getenv("COINGECKO_DEMO_API_KEY", "").strip():
         sources.append((
@@ -1183,9 +1637,9 @@ async def sync_airdrop_hub(db: AsyncSession) -> int:
         for source_name, source_url, fetcher in _configured_discovery_sources():
             total += await _upsert_source_records(db, source_name, source_url, fetcher, client, now)
     if total == 0:
-        _sync_status.update({'source': 'four-source-pipeline', 'error': '四个数据源本轮均未产生有效观察记录；已保留原有数据'})
+        _sync_status.update({'source': 'platform-direct-listing', 'error': '所有数据源本轮均未产生有效记录；已保留原有数据'})
         raise RuntimeError(_sync_status['error'])
-    _sync_status.update({'last_success_at': now.isoformat(), 'imported_count': total, 'source': 'coingecko+github-raw+dexscreener+binance', 'error': None})
+    _sync_status.update({'last_success_at': now.isoformat(), 'imported_count': total, 'source': 'platform-direct-listing', 'error': None})
     return total
 
 def get_sync_status() -> dict[str, Any]:
