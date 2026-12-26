@@ -282,10 +282,10 @@ fun HomeScreen(
                                 } else Text(context.getString(R.string.common_open), color = if (featured) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                             }
                         } else {
-                            Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp),
+                            Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
                                 verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    DashboardIconTile(icon, iconBackground, iconTint, 34.dp)
+                                    DashboardIconTile(icon, iconBackground, iconTint, 32.dp)
                                     Spacer(Modifier.weight(1f))
                                     if (editingDashboard) AppTextButton(
                                         onClick = { saveDashboardCards(dashboardCards.filterNot { it.id == card.id }) },
@@ -734,14 +734,14 @@ private object HomeDashboardLayoutStore {
     private val cardSpecs = mapOf(
         "airdrop_navigation" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 68),
         "airdrop_campaigns" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 72),
-        "wallet_management" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 96),
+        "wallet_management" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
         "tron_energy" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 68),
-        "accounting" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 96),
-        "project_library" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 96)
+        "accounting" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
+        "project_library" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104)
     )
 
     fun layout(id: String): HomeDashboardCardSpec =
-        cardSpecs[id] ?: HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 96)
+        cardSpecs[id] ?: HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104)
 
     val defaults = listOf(
         HomeDashboardCard("airdrop_campaigns"),
