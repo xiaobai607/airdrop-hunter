@@ -100,7 +100,7 @@ def test_airdrop_hub_chain_filter_and_sync(monkeypatch):
         assert not any(row["name"] in {"Hub Solana Test", "Hub Ethereum Test", "Filtered Binance News Test"} for row in all_rows.json())
         observation = next(row for row in all_rows.json() if row["name"] == "Binance Observation Test")
         assert observation["link"].endswith("/test123")
-        assert observation["published_at"] == "2026-11-12T12:00:00+00:00"
+        assert datetime.fromisoformat(observation["published_at"].replace("Z", "+00:00")) == datetime(2026, 11, 12, 12, 0, tzinfo=timezone.utc)
         assert "publication_status" not in observation
         assert "data_source" not in observation
         detail = client.get("/api/airdrops/hub/" + observation["id"])
