@@ -1313,7 +1313,7 @@ fun AccountingCenterScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(stringResource(R.string.acct_center), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
                 Text(stringResource(R.string.acct_center_help),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
@@ -1364,24 +1364,27 @@ fun AccountingCenterScreen(
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             listOf("history" to context.getString(R.string.i18n_ledger_history), "stats" to context.getString(R.string.i18n_income_expense), "pending" to context.getString(R.string.i18n_pending)).forEach { (id, label) ->
                 val selected = selectedSection == id
                 Surface(
-                    modifier = Modifier.weight(1f).height(42.dp)
+                    modifier = Modifier.weight(1f).height(38.dp)
                         .clip(RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
                         .clickable { selectedSection = id },
-                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(AppDesignTokens.Radius.Full.dp)
+                    color = if (selected) MaterialTheme.colorScheme.surface else androidx.compose.ui.graphics.Color.Transparent,
+                    shape = RoundedCornerShape(AppDesignTokens.Radius.Full.dp),
+                    shadowElevation = if (selected) 1.dp else 0.dp
                 ) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             label,
-                            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1
                         )
                     }
