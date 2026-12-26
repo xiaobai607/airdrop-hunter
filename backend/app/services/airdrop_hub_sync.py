@@ -1416,6 +1416,10 @@ async def _upsert_platform_campaign(
         campaign.tier = "archived"
         campaign.is_published = False
         campaign.listing_reason = "平台活动已明确结束，立即从公开目录下架"
+    elif campaign.campaign_type == "potential_airdrop":
+        campaign.tier = "archived"
+        campaign.is_published = False
+        campaign.listing_reason = "该记录仅是未发币协议线索，没有官方空投活动证据，不进入公开空投库"
     elif campaign.corroborated_risk or campaign.source_conflict:
         campaign.tier = "observation"
         campaign.is_published = False
