@@ -149,6 +149,8 @@
     <string name="home_tron_energy">TRON Energy</string>
     <string name="home_project_library">My Project Library</string>
     <string name="home_card_airdrop_title">Airdrop directory</string>
+    <string name="home_card_campaigns_title">Airdrop campaigns</string>
+    <string name="home_card_campaigns_subtitle">Platform activities, unverified — see source</string>
     <string name="home_card_accounting_title">Accounting</string>
     <string name="home_card_wallet_title">Wallet management</string>
     <string name="home_card_tron_title">TRON Energy</string>
