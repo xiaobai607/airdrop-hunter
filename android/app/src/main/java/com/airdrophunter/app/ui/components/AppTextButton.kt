@@ -26,7 +26,7 @@ fun AppTextButton(
     val actionColor = MaterialTheme.colorScheme.primary
     CompositionLocalProvider(LocalContentColor provides if (enabled) actionColor else actionColor.copy(alpha = 0.42f)) {
         Row(
-            modifier = modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            modifier = modifier.defaultMinSize(minWidth = 40.dp, minHeight = 40.dp)
                 .appPressFeedback(
                     onClick = onClick,
                     scale = 1f,
