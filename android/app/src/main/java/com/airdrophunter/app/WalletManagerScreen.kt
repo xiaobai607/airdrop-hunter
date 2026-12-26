@@ -256,7 +256,7 @@ fun WalletManagerScreen(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
                 Text(
                     context.getString(R.string.wallet_manager_title),
                     color = MaterialTheme.colorScheme.onSurface,
@@ -291,7 +291,7 @@ fun WalletManagerScreen(
 
         TextButton(
             onClick = onOpenProjectLibrary,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         ) {
             Text(context.getString(R.string.wallet_project_library))
         }
@@ -354,9 +354,9 @@ fun WalletManagerScreen(
             }
             state.wallets.isEmpty() -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 48.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
+                    verticalArrangement = Arrangement.Top
                 ) {
                     Surface(
                         modifier = Modifier.size(64.dp),
