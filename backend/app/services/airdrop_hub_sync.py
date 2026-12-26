@@ -1518,7 +1518,6 @@ async def _archive_missing_platform_campaigns(
             AirdropCampaign.source_name == source_name,
             AirdropCampaign.trust_status == "platform_listed",
             AirdropCampaign.is_published.is_(True),
-            AirdropCampaign.last_seen_at < cutoff,
         )
     )
     archived = 0
