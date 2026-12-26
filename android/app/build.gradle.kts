@@ -44,8 +44,8 @@ android {
         applicationId = "com.airdrophunter.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.10.1"
+        versionCode = 12
+        versionName = "0.11.0"
         buildConfigField("String", "REOWN_PROJECT_ID", "\"110ea7e938d97b015f5de7b326e20dd9\"")
         buildConfigField("String", "COMMUNITY_SNAPSHOT_BASE_URL", "\"${configuredCommunitySnapshotBaseUrl}\"")
         buildConfigField(
