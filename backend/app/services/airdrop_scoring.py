@@ -1,5 +1,4 @@
 """Deterministic, evidence-aware campaign scoring and publication tiers."""
-from datetime import datetime, timezone
 from typing import Any, Mapping
 from urllib.parse import urlparse
 
