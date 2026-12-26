@@ -1401,15 +1401,22 @@ async def _upsert_platform_campaign(
     campaign.description = str(record.get("description") or "")[:10000]
     campaign.official_url = official_url
     campaign.campaign_type = str(listing.get("campaign_type") or "platform_activity")
-    campaign.campaign_status = str(listing.get("campaign_status") or "unknown")
+    campaign_status = str(listing.get("campaign_status") or "unknown").lower()
     if isinstance(listing.get("starts_at"), datetime):
         campaign.starts_at = listing["starts_at"]
     if isinstance(listing.get("ends_at"), datetime):
         campaign.ends_at = listing["ends_at"]
+        if listing["ends_at"] <= now and campaign_status not in {"ended", "expired", "closed"}:
+            campaign_status = "ended"
+    campaign.campaign_status = campaign_status
     campaign.trust_status = "platform_listed"
     campaign.last_source_success_at = now
     campaign.last_seen_at = now
-    if campaign.corroborated_risk or campaign.source_conflict:
+    if campaign_status in {"ended", "expired", "closed"}:
+        campaign.tier = "archived"
+        campaign.is_published = False
+        campaign.listing_reason = "平台活动已明确结束，立即从公开目录下架"
+    elif campaign.corroborated_risk or campaign.source_conflict:
         campaign.tier = "observation"
         campaign.is_published = False
         campaign.listing_reason = "存在风险或来源冲突记录，暂停平台直上"
@@ -1496,6 +1503,36 @@ async def _upsert_discovery_candidate(
     return True
 
 
+async def _archive_missing_platform_campaigns(
+    db: AsyncSession,
+    *,
+    source_name: str,
+    active_source_keys: set[str],
+    now: datetime,
+) -> int:
+    """Archive old platform listings only after this source completed a valid sync."""
+    cutoff = now - timedelta(days=7)
+    result = await db.scalars(
+        select(AirdropCampaign).where(
+            AirdropCampaign.source_name == source_name,
+            AirdropCampaign.trust_status == "platform_listed",
+            AirdropCampaign.is_published.is_(True),
+            AirdropCampaign.last_seen_at < cutoff,
+        )
+    )
+    archived = 0
+    for campaign in result:
+        if campaign.source_key in active_source_keys:
+            continue
+        campaign.tier = "archived"
+        campaign.is_published = False
+        campaign.listing_reason = (
+            "来源同步成功，但该活动已连续超过 7 天未再出现在当前来源结果中，自动下架"
+        )
+        archived += 1
+    return archived
+
+
 async def _upsert_source_records(db: AsyncSession, source_name: str, source_url: str, fetcher: Any, client: httpx.AsyncClient, now: datetime) -> int:
     status = "failed"
     error_code = "source_sync_error"
@@ -1511,6 +1548,7 @@ async def _upsert_source_records(db: AsyncSession, source_name: str, source_url:
             error_code = "source_payload_stale_or_timestamp_invalid"
             raise RuntimeError("source payload contains generatedAt/updatedAt older than 7 days")
         campaign_detail_attempts = 0
+        active_platform_source_keys: set[str] = set()
         for record in records:
             campaign_detail = None
             if (
@@ -1567,6 +1605,8 @@ async def _upsert_source_records(db: AsyncSession, source_name: str, source_url:
                 identity_result=identity_result,
                 decision_result=decision_result,
             )
+            if record.get("_platform_listing") and _platform_listing_rejection(record, now=now) is None:
+                active_platform_source_keys.add(str(record.get("source_key") or "")[:240])
             if campaign_detail is not None:
                 await _upsert_binance_airdrop_campaign(
                     db,
@@ -1592,6 +1632,9 @@ async def _upsert_source_records(db: AsyncSession, source_name: str, source_url:
                     decision_result=decision_result,
                     identity_result=identity_result,
                 ))
+        await _archive_missing_platform_campaigns(
+            db, source_name=source_name, active_source_keys=active_platform_source_keys, now=now
+        )
         await record_discovery_source_status(db, source_name, source_url, now, 'success', item_count=len(records))
         await db.commit()
         return len(records)
