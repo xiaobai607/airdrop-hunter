@@ -47,7 +47,7 @@ CoinGecko（需 Demo key）、GitHub Raw（需人工审核记录）、DexScreene
 
 | 工作流 | 触发 | 状态 |
 | --- | --- | --- |
-| Android debug build and backend tests | push 改动相关文件 | 正常 |
+| Android debug build and backend tests | 非 main 分支 push、main 目标 PR、手动 | main 直接 push 当前被 workflow 排除；待修复 |
 | Sync configured airdrop source observations | 每天 08:00（北京时间） | 调用线上刷新接口同步 |
 | Publish community static snapshots | 手动 | 已禁用定时（曾每 5 分钟空跑产生 3000+ 垃圾记录，2026-12-26 清理并禁用） |
 | Live discovery source smoke test | 手动 | 按需 |
@@ -57,7 +57,7 @@ CoinGecko（需 Demo key）、GitHub Raw（需人工审核记录）、DexScreene
 ## 已知限制与待办
 
 - Render 免费实例休眠冷启动慢；同步接口一轮约 3-5 分钟。
-- Android 本机构建需 JDK 17 + Android SDK；CI 负责单元测试与 debug APK。
+- Android 本机构建需 JDK 17 + Android SDK；CI 工作流具备后端/Android 测试与 debug APK 构建能力，但当前 main 直接 push 不触发自动测试，需手动触发或通过 PR 验证。
 - 社区快照 CDN 未配置，相关功能代码在但未启用生产发布。
 - 注册/登录、云端恢复、聊天社交不在当前版本范围。
 - 后续优先级：真机验收空投库展示与链接跳转、验证来源失联下架与离线缓存刷新效果、发布包签名与分发方式确定。
