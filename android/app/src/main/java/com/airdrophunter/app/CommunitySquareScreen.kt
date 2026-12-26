@@ -242,7 +242,7 @@ fun CommunitySquareScreen(
                         context.getString(R.string.community_square_title),
                         modifier = Modifier.weight(1f).semantics { heading() },
                         color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
                     AppIconButton(
@@ -256,22 +256,13 @@ fun CommunitySquareScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
-                Row(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface,
-                        RoundedCornerShape(14.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp)).padding(start = 12.dp, end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Default.Search, contentDescription = context.getString(R.string.community_search),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    AppTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        modifier = Modifier.weight(1f),
-                        placeholder = context.getString(R.string.community_search_hint),
-                        heightDp = 44,
-                        trailingClear = true
-                    )
-                }
+                AppTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = context.getString(R.string.community_search_hint),
+                    heightDp = 46,
+                    trailingClear = true
+                )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     AppButton(
                         text = if (airdropFilterSelection.selectedCount == 0) context.getString(R.string.community_filter_airdrop) else context.getString(R.string.community_filter_count, airdropFilterSelection.selectedCount),
