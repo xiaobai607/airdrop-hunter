@@ -48,6 +48,8 @@ PY
   if [ -n "$coords" ]; then
     log "tap tab '$label' via ui-dump at $coords"
     adb shell input tap $coords
+  elif [ "$slot" -lt 0 ]; then
+    log "tap target '$label' not found in ui dump, skipping"
   else
     local size w h density x y
     size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)
@@ -74,10 +76,14 @@ adb install -r "$APK" | tee -a "$SUMMARY"
 # Fresh installs default to English (AppLocale.DEFAULT_LANGUAGE); the user
 # runs the app in Chinese, so seed the same preference the in-app language
 # switch writes, before first launch.
-printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"app_language\">zh-CN</string></map>" \
-  | adb shell run-as "$PKG" sh -c 'mkdir -p shared_prefs && cat > shared_prefs/droppilot_preferences.xml' \
-  && log "seeded zh-CN language preference" \
-  || log "WARNING: could not seed language preference, screenshots may be English"
+printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"app_language\">zh-CN</string></map>" > /tmp/droppilot_preferences.xml
+adb push /tmp/droppilot_preferences.xml /data/local/tmp/droppilot_preferences.xml >/dev/null
+if adb shell run-as "$PKG" mkdir -p shared_prefs \
+   && adb shell run-as "$PKG" cp /data/local/tmp/droppilot_preferences.xml shared_prefs/droppilot_preferences.xml; then
+  log "seeded zh-CN language preference: $(adb shell run-as "$PKG" cat shared_prefs/droppilot_preferences.xml)"
+else
+  log "WARNING: could not seed language preference, screenshots may be English"
+fi
 
 adb logcat -c
 log "launching $PKG/.MainActivity"
@@ -89,19 +95,23 @@ shot "01-home-early"
 sleep 75
 shot "02-home"
 
+tap_tab "空投导航" -1; sleep 15; shot "02b-sources"
+adb shell input keyevent 4; sleep 3
+
 tap_tab "空投库" 1; sleep 30; shot "03-airdrop-hub"
 adb shell input swipe 540 1800 540 700 400; sleep 3; shot "04-airdrop-hub-scrolled"
 
 tap_tab "钱包" 2; sleep 12; shot "05-wallet"
 tap_tab "记账中心" 3; sleep 12; shot "06-accounting"
 tap_tab "我的" 4; sleep 12; shot "07-profile"
+adb shell input swipe 540 1800 540 700 400; sleep 3; shot "07b-profile-scrolled"
 tap_tab "首页" 0; sleep 8
 adb shell input swipe 540 1800 540 700 400; sleep 3; shot "08-home-scrolled"
 
 log "pid: $(adb shell pidof "$PKG" || echo 'NOT RUNNING')"
 adb shell dumpsys window windows 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' > "$OUT/focus.txt" || true
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
-grep -iE 'FATAL EXCEPTION|AndroidRuntime|Process: com\.airdrophunter' "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
+grep -E 'FATAL EXCEPTION|Process: com\.airdrophunter.*has died|am_crash.*com\.airdrophunter' "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
 log "crash lines: $(wc -l < "$OUT/crashes.txt")"
 log "done"
 ls -la "$OUT" | tee -a "$SUMMARY"
