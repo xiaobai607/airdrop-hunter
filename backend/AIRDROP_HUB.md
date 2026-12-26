@@ -1,6 +1,6 @@
 # Airdrop Hub data pipeline — current implementation
 
-This document describes the active importer, not the retired public-search/RSS experiments. The Android app reads normalized records from the backend; it does not scrape arbitrary websites.
+This document describes the active importer, not the retired public-search/RSS experiments. The Android app reads normalized records from the backend; it does not scrape arbitrary websites. Its successful public-campaign refresh replaces the Room-backed snapshot, so campaigns no longer returned by the API disappear from the refreshed cache. If offline, the app may continue showing the last successful cached snapshot until a later refresh succeeds.
 
 ## Platform direct listing (2026-12-26 decision)
 
@@ -17,10 +17,11 @@ verification:
   literal, no localhost) and are labelled potential-airdrop leads.
 - Titles/descriptions containing phishing signals (`seed phrase`,
   `private key`, 助记词， 私钥， `connect wallet to claim`) are dropped.
-- Exchange activities published more than 90 days ago are not listed, so
-  stale announcement categories cannot flood the library.
-- Records are deduplicated by `source_key`; unknown reward/date/KYC/chain
-  fields stay unknown.
+- Exchange activities with a known publication date more than 90 days old are not listed. If the source omits the publication date, it remains unknown and does not by itself block an otherwise safe listing.
+- A platform activity explicitly marked ended, expired or closed is unpublished immediately. A past `ends_at` timestamp is also treated as ended.
+- After a source completes a valid, non-empty sync, its previously listed campaigns that have not appeared in that source result for more than 7 days are archived. Failed, stale or empty source syncs never trigger this cleanup.
+- This 7-day rule reflects absence from the source adapter current result window; some providers expose only recent pages, so it is a stale-listing rule rather than proof that the provider deleted the original article.
+- Records are deduplicated by `source_key`; unknown reward/date/KYC/chain fields stay unknown.
 
 Directly listed rows become `AirdropCampaign` records with
 `trust_status="platform_listed"`, `tier="ordinary"`, `is_published=True`,
@@ -69,7 +70,7 @@ Binance CMS access does not require an API key. CoinGecko requires the Demo key.
 - GitHub Raw attribution, license identifier/reference and review date are preserved in each imported lead's internal description for provenance. This does not convert a lead into a verified campaign.
 - Binance announcement rows also remain observation records. The public `GET /api/airdrops/hub` list intentionally exposes only Binance announcement records, with the visible status set to `待核实`; the source is official, but the app does not invent reward amounts, dates, eligibility or participation terms.
 - The Binance detail endpoint displays the original CMS HTML. Missing terms stay missing; the app does not summarize or guess them.
-- Source failures are isolated. A failed source is rolled back and recorded as failed without deleting that source's last-known-good rows or blocking the other adapters.
+- Source failures are isolated. A failed source is rolled back and recorded as failed without deleting that source's last-known-good rows or running its 7-day stale cleanup, and without blocking the other adapters.
 
 ## Explicitly inactive legacy paths
 
