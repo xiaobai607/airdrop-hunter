@@ -33,7 +33,7 @@ fun AppChip(
     Box(
         modifier = modifier
             // Keep the visible capsule compact while preserving the 48dp accessibility hit target.
-            .heightIn(min = 48.dp)
+            .heightIn(min = 40.dp)
             .appPressFeedback(onClick, scale = AppDesignTokens.Motion.PressButtonScale, enabled = enabled, role = Role.Tab)
             .semantics { this.selected = selected },
         contentAlignment = Alignment.Center
@@ -45,15 +45,11 @@ fun AppChip(
                     when {
                         !enabled -> colors.surfaceVariant.copy(alpha = 0.48f)
                         selected -> colors.primary
-                        else -> colors.surface
+                        else -> colors.surfaceVariant
                     },
                     shape
                 )
-                .then(
-                    if (enabled && !selected) Modifier.border(1.dp, colors.outline, shape)
-                    else Modifier
-                )
-                .padding(horizontal = 14.dp),
+.padding(horizontal = 13.dp),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -61,9 +57,9 @@ fun AppChip(
                 color = when {
                     !enabled -> colors.onSurfaceVariant.copy(alpha = 0.45f)
                     selected -> colors.onPrimary
-                    else -> colors.onSurface
+                    else -> colors.onSurfaceVariant
                 },
-                fontSize = 14.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1
             )
