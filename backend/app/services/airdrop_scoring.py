@@ -94,6 +94,9 @@ def evaluate_campaign(
     if trust == "platform_listed" and status in {"ended", "expired", "closed"}:
         tier = "archived"
         reasons.append("平台活动已明确结束，立即从公开目录下架")
+    elif campaign_type == "potential_airdrop":
+        tier = "archived"
+        reasons.append("该记录仅是未发币协议线索，没有官方空投活动证据，不进入公开空投库")
     elif status in {"ended", "expired", "closed"} and retroactive is False:
         tier = "archived"
         reasons.append("活动已结束，且来源明确没有追溯参与机会")
