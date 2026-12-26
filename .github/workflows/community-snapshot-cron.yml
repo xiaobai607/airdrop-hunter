@@ -1,10 +1,10 @@
 name: Publish community static snapshots
 
 on:
+  # Manual only. The former every-5-minutes schedule produced thousands of
+  # skipped runs while publishing was unconfigured; re-add a schedule only
+  # after production snapshot storage is configured and verified.
   workflow_dispatch:
-  schedule:
-    # Every five minutes; the job remains disabled until production storage is configured.
-    - cron: "*/5 * * * *"
 
 permissions:
   contents: read
