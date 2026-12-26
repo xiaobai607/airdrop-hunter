@@ -247,20 +247,26 @@ def test_hashless_official_project_contribution_is_user_reported_and_idempotent(
             "estimated_reward_usd": "4.50",
             "actual_reward_confirmed": False,
         }
+        baseline = client.get("/api/community/projects/linea/stats").json()
+        baseline_gas = baseline["total_gas_cost_usd"]
+        baseline_actual = baseline["total_actual_reward_usd"]
+        baseline_estimated = baseline["total_estimated_reward_usd"]
+        baseline_user_reported_gas = baseline["gas_by_verification_tier"].get("user_reported", 0.0)
+
         first = client.post("/api/community/projects/linea/contributions", json=payload)
         assert first.status_code == 200
         body = first.json()
         assert body["verification_tier"] == "user_reported"
-        assert body["total_gas_cost_usd"] == 1.25
-        assert body["total_actual_reward_usd"] == 0.0
-        assert body["total_estimated_reward_usd"] == 4.5
-        assert body["gas_by_verification_tier"]["user_reported"] == 1.25
+        assert body["total_gas_cost_usd"] == baseline_gas + 1.25
+        assert body["total_actual_reward_usd"] == baseline_actual
+        assert body["total_estimated_reward_usd"] == baseline_estimated + 4.5
+        assert body["gas_by_verification_tier"]["user_reported"] == baseline_user_reported_gas + 1.25
 
         retry = client.post("/api/community/projects/linea/contributions", json=payload)
         assert retry.status_code == 200
         assert retry.json()["verification_tier"] == "user_reported"
-        assert retry.json()["total_gas_cost_usd"] == 1.25
-        assert retry.json()["total_estimated_reward_usd"] == 4.5
+        assert retry.json()["total_gas_cost_usd"] == baseline_gas + 1.25
+        assert retry.json()["total_estimated_reward_usd"] == baseline_estimated + 4.5
 
         another = {
             **payload,
@@ -270,8 +276,8 @@ def test_hashless_official_project_contribution_is_user_reported_and_idempotent(
         }
         second_event = client.post("/api/community/projects/linea/contributions", json=another)
         assert second_event.status_code == 200
-        assert second_event.json()["total_gas_cost_usd"] == 1.75
-        assert second_event.json()["total_estimated_reward_usd"] == 7.0
+        assert second_event.json()["total_gas_cost_usd"] == baseline_gas + 1.75
+        assert second_event.json()["total_estimated_reward_usd"] == baseline_estimated + 7.0
 
         gas_only = {
             **payload,
@@ -282,9 +288,9 @@ def test_hashless_official_project_contribution_is_user_reported_and_idempotent(
         }
         third_event = client.post("/api/community/projects/linea/contributions", json=gas_only)
         assert third_event.status_code == 200
-        assert third_event.json()["total_gas_cost_usd"] == 2.0
-        assert third_event.json()["total_actual_reward_usd"] == 0.0
-        assert third_event.json()["total_estimated_reward_usd"] == 7.0
+        assert third_event.json()["total_gas_cost_usd"] == baseline_gas + 2.0
+        assert third_event.json()["total_actual_reward_usd"] == baseline_actual
+        assert third_event.json()["total_estimated_reward_usd"] == baseline_estimated + 7.0
 
 
 def test_guest_can_contribute_to_public_stats_idempotently():
