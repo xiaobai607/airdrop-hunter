@@ -54,7 +54,7 @@ object AppDesignTokens {
     object Radius {
         const val Sm = 8
         const val Xl = 20
-        const val Lg = 16
+        const val Lg = 14
         const val Md = 12
         const val Full = 999
     }
@@ -85,7 +85,7 @@ object AppDesignTokens {
     }
 
     object Control {
-        const val ButtonHeight = 50
+        const val ButtonHeight = 48
         const val InputHeight = 52
         const val IconHitTarget = 48
         const val ListRowHeight = 56
