@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.ExperimentalMaterialApi
@@ -253,15 +254,15 @@ fun WalletManagerScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f).padding(end = 12.dp)) {
                 Text(
                     context.getString(R.string.wallet_manager_title),
                     color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.SemiBold
+                    style = MaterialTheme.typography.displayLarge,
+                    fontWeight = FontWeight.Bold
                 )
                 Text(
                     context.getString(R.string.wallet_subtitle),
@@ -279,11 +280,11 @@ fun WalletManagerScreen(
                     walletNotes = ""
                     showAddDialog = true
                 },
-                modifier = Modifier.width(124.dp),
+                modifier = Modifier.width(116.dp),
                 style = AppButtonStyle.SECONDARY,
                 enabled = !state.isSaving,
                 fullWidth = false,
-                heightDp = 44,
+                heightDp = 42,
                 leadingIcon = Icons.Default.Add,
                 fontSizeSp = 14
             )
@@ -354,30 +355,31 @@ fun WalletManagerScreen(
             }
             state.wallets.isEmpty() -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 48.dp),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 40.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top
                 ) {
                     Surface(
-                        modifier = Modifier.size(64.dp),
-                        shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer
+                        modifier = Modifier.size(72.dp),
+                        shape = androidx.compose.foundation.shape.CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Add, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                            Icon(Icons.Default.AccountBalanceWallet, contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
                         }
                     }
                     Spacer(Modifier.height(16.dp))
                     Text(context.getString(R.string.wallet_empty), color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.height(8.dp))
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         context.getString(R.string.wallet_empty_help),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(18.dp))
                     AppButton(context.getString(R.string.wallet_add), onClick = {
                         address = ""
                         selectedEcosystem = WalletEcosystem.EVM
@@ -385,7 +387,7 @@ fun WalletManagerScreen(
                         walletTags = ""
                         walletNotes = ""
                         showAddDialog = true
-                    }, modifier = Modifier.widthIn(max = 220.dp))
+                    }, modifier = Modifier.widthIn(min = 200.dp, max = 220.dp))
                 }
             }
             else -> {
