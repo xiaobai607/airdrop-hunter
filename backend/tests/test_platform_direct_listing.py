@@ -108,6 +108,15 @@ def test_defillama_normalizer_keeps_only_tokenless_leads_top_by_tvl():
     assert rows[0]["_platform_listing"]["campaign_status"] == "unknown"
     assert "不保证任何奖励" in rows[0]["description"]
     assert _platform_listing_rejection(rows[0], now=NOW) is None
+    decision = evaluate_campaign({
+        "trust_status": "platform_listed",
+        "official_url": rows[0]["link"],
+        "campaign_type": "potential_airdrop",
+        "campaign_status": "unknown",
+    })
+    assert decision["tier"] == "archived"
+    assert decision["is_published"] is False
+    assert "没有官方空投活动证据" in decision["listing_reason"]
 
 
 def test_safety_filter_rejects_phishing_old_and_non_allowlisted():
@@ -260,6 +269,24 @@ def test_expired_platform_end_date_unpublishes_immediately():
     assert campaign.tier == "archived"
     assert campaign.is_published is False
     assert "立即" in campaign.listing_reason
+
+
+def test_upsert_defillama_lead_is_archived_not_published():
+    record = _normalize_defillama_tokenless([{
+        "name": "Tokenless Protocol",
+        "slug": "tokenless-protocol",
+        "symbol": "-",
+        "tvl": 5_000_000,
+        "category": "Lending",
+        "url": "https://protocol.example/",
+    }])[0]
+    db = _FakeDb()
+    assert asyncio.run(_upsert_platform_campaign(db, record=record, now=NOW)) is True
+    campaign = db.added[0]
+    assert campaign.campaign_type == "potential_airdrop"
+    assert campaign.tier == "archived"
+    assert campaign.is_published is False
+    assert "没有官方空投活动证据" in campaign.listing_reason
 
 
 def test_upsert_platform_campaign_rejects_old_activity():
