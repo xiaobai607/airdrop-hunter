@@ -1508,6 +1508,7 @@ async def _archive_missing_platform_campaigns(
     *,
     source_name: str,
     active_source_keys: set[str],
+    rejected_source_keys: set[str],
     now: datetime,
 ) -> int:
     """Archive old platform listings only after this source completed a valid sync."""
@@ -1524,11 +1525,16 @@ async def _archive_missing_platform_campaigns(
     for campaign in result:
         if campaign.source_key in active_source_keys:
             continue
+        if campaign.source_key not in rejected_source_keys and campaign.last_seen_at >= cutoff:
+            continue
         campaign.tier = "archived"
         campaign.is_published = False
-        campaign.listing_reason = (
-            "来源同步成功，但该活动已连续超过 7 天未再出现在当前来源结果中，自动下架"
-        )
+        if campaign.source_key in rejected_source_keys:
+            campaign.listing_reason = "来源本轮成功返回该活动，但活动已超过 90 天或未通过安全过滤，立即下架"
+        else:
+            campaign.listing_reason = (
+                "来源同步成功，但该活动已连续超过 7 天未再出现在当前来源结果中，自动下架"
+            )
         archived += 1
     return archived
 
@@ -1549,6 +1555,7 @@ async def _upsert_source_records(db: AsyncSession, source_name: str, source_url:
             raise RuntimeError("source payload contains generatedAt/updatedAt older than 7 days")
         campaign_detail_attempts = 0
         active_platform_source_keys: set[str] = set()
+        rejected_platform_source_keys: set[str] = set()
         for record in records:
             campaign_detail = None
             if (
@@ -1605,8 +1612,12 @@ async def _upsert_source_records(db: AsyncSession, source_name: str, source_url:
                 identity_result=identity_result,
                 decision_result=decision_result,
             )
-            if record.get("_platform_listing") and _platform_listing_rejection(record, now=now) is None:
-                active_platform_source_keys.add(str(record.get("source_key") or "")[:240])
+            if record.get("_platform_listing"):
+                record_key = str(record.get("source_key") or "")[:240]
+                if _platform_listing_rejection(record, now=now) is None:
+                    active_platform_source_keys.add(record_key)
+                else:
+                    rejected_platform_source_keys.add(record_key)
             if campaign_detail is not None:
                 await _upsert_binance_airdrop_campaign(
                     db,
@@ -1633,7 +1644,8 @@ async def _upsert_source_records(db: AsyncSession, source_name: str, source_url:
                     identity_result=identity_result,
                 ))
         await _archive_missing_platform_campaigns(
-            db, source_name=source_name, active_source_keys=active_platform_source_keys, now=now
+            db, source_name=source_name, active_source_keys=active_platform_source_keys,
+            rejected_source_keys=rejected_platform_source_keys, now=now
         )
         await record_discovery_source_status(db, source_name, source_url, now, 'success', item_count=len(records))
         await db.commit()
