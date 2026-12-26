@@ -17,6 +17,7 @@ from app.services.airdrop_hub_sync import (
     _platform_listing_rejection,
     _platform_record,
     _upsert_platform_campaign,
+    _archive_missing_platform_campaigns,
 )
 from app.services.airdrop_scoring import evaluate_campaign
 
@@ -234,6 +235,33 @@ def test_upsert_platform_campaign_publishes_unverified_listing():
     assert campaign.is_published is True
 
 
+
+def test_missing_publication_date_stays_unknown_and_is_not_rejected():
+    record = _platform_record(
+        "okx-announcements", "okx:unknown-date", "Points campaign",
+        "https://www.okx.com/en-us/help/points-campaign",
+        published_at=None,
+    )
+    assert record["published_at"] is None
+    assert _platform_listing_rejection(record, now=NOW) is None
+
+
+def test_expired_platform_end_date_unpublishes_immediately():
+    record = _platform_record(
+        "bybit-announcements", "bybit:ended", "Bybit points campaign",
+        "https://announcements.bybit.com/en/article/points/",
+        published_at=NOW - timedelta(days=2),
+        ends_at=NOW - timedelta(minutes=1),
+    )
+    db = _FakeDb()
+    assert asyncio.run(_upsert_platform_campaign(db, record=record, now=NOW)) is True
+    campaign = db.added[0]
+    assert campaign.campaign_status == "ended"
+    assert campaign.tier == "archived"
+    assert campaign.is_published is False
+    assert "立即" in campaign.listing_reason
+
+
 def test_upsert_platform_campaign_rejects_old_activity():
     record = _platform_record(
         "binance-announcements", "binance:ancient", "Ancient Airdrop",
@@ -266,6 +294,56 @@ class _ScoringDb:
 
     async def commit(self):
         pass
+
+
+class _ArchiveDb:
+    def __init__(self, campaigns):
+        self.campaigns = campaigns
+
+    async def scalars(self, statement):
+        return _Scalars(self.campaigns)
+
+
+def test_missing_platform_campaign_archives_only_after_successful_source_window():
+    stale = AirdropCampaign(
+        source_key="okx:stale",
+        source_name="okx-announcements",
+        source_url="https://www.okx.com/en-us/help/stale",
+        name="Stale campaign",
+        description="",
+        official_url="https://www.okx.com/en-us/help/stale",
+        campaign_type="platform_activity",
+        campaign_status="ongoing",
+        trust_status="platform_listed",
+        tier="ordinary",
+        is_published=True,
+        last_seen_at=NOW - timedelta(days=8),
+    )
+    fresh = AirdropCampaign(
+        source_key="okx:fresh",
+        source_name="okx-announcements",
+        source_url="https://www.okx.com/en-us/help/fresh",
+        name="Fresh campaign",
+        description="",
+        official_url="https://www.okx.com/en-us/help/fresh",
+        campaign_type="platform_activity",
+        campaign_status="ongoing",
+        trust_status="platform_listed",
+        tier="ordinary",
+        is_published=True,
+        last_seen_at=NOW - timedelta(days=1),
+    )
+    db = _ArchiveDb([stale, fresh])
+    archived = asyncio.run(_archive_missing_platform_campaigns(
+        db,
+        source_name="okx-announcements",
+        active_source_keys=set(),
+        now=NOW,
+    ))
+    assert archived == 1
+    assert stale.is_published is False
+    assert stale.tier == "archived"
+    assert fresh.is_published is True
 
 
 def test_recalculation_keeps_platform_listed_campaign_published():
