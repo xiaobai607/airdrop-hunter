@@ -114,8 +114,8 @@ fun ProfileScreen(
     Column(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.profile_heading), modifier = Modifier.weight(1f).semantics { heading() },
@@ -133,15 +133,15 @@ fun ProfileScreen(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.size(56.dp)) {
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.size(48.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(if (isGuest) "G" else "U", color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(if (isGuest) stringResource(R.string.profile_guest) else (state.profile?.username ?: stringResource(R.string.profile_account_center)),
-                    color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(
@@ -170,7 +170,7 @@ fun ProfileScreen(
             Column {
                 val hasLedgerEntries = stats.total_interactions > 0 || stats.ledger_project_count > 0
                 val hasWinRateSample = stats.evaluated_projects > 0
-                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
                     StatCell(stringResource(R.string.profile_tracked_projects), stats.tracked_projects.toString(), Modifier.weight(1f))
                     Box(Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
                     StatCell(
@@ -443,7 +443,7 @@ private fun StatCell(label: String, value: String, modifier: Modifier, suffix: S
         Text(
             text = if (suffix.isBlank()) value else "$value $suffix",
             color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             softWrap = true
         )
@@ -456,14 +456,14 @@ private fun SettingRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit
 ) {
-    Row(Modifier.fillMaxWidth().height(56.dp)
+    Row(Modifier.fillMaxWidth().height(52.dp)
         .appPressFeedback(onClick = onClick, scale = 1f),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(
-            Modifier.size(36.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(AppDesignTokens.Radius.Md.dp)),
+            Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(9.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
         }
         Text(title, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyMedium)
