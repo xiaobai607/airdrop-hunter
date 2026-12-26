@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Install DropPilot on the CI emulator, walk the five bottom tabs and
+# capture a screenshot + UI hierarchy dump for each. Layout review only;
+# this script never fails the job just because a tap missed, it records
+# what happened in screenshots/summary.txt instead.
+set -u
+
+PKG="com.airdrophunter.app"
+APK="android/app/build/outputs/apk/debug/app-debug.apk"
+OUT="screenshots"
+mkdir -p "$OUT"
+SUMMARY="$OUT/summary.txt"
+: > "$SUMMARY"
+
+log() { echo "$*" | tee -a "$SUMMARY"; }
+
+shot() {
+  local name="$1"
+  adb exec-out screencap -p > "$OUT/$name.png" 2>/dev/null
+  adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1
+  adb pull /sdcard/window_dump.xml "$OUT/$name.xml" >/dev/null 2>&1 || true
+  log "screenshot $name.png bytes=$(stat -c%s "$OUT/$name.png" 2>/dev/null || echo 0)"
+}
+
+# Tap the bottom-most on-screen element whose text/content-desc equals $1
+# (the bottom navigation labels). Falls back to equal-width slot maths.
+tap_tab() {
+  local label="$1" slot="$2"
+  adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1
+  adb pull /sdcard/window_dump.xml /tmp/window_dump.xml >/dev/null 2>&1
+  local coords
+  coords=$(python3 - "$label" <<'PY'
+import re, sys
+label = sys.argv[1]
+try:
+    xml = open('/tmp/window_dump.xml', encoding='utf-8', errors='ignore').read()
+except OSError:
+    sys.exit(0)
+best = None
+for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+    text, x1, y1, x2, y2 = m.group(1), *map(int, m.groups()[1:])
+    if text == label and (best is None or y1 > best[1]):
+        best = ((x1 + x2) // 2, (y1 + y2) // 2)
+if best:
+    print(best[0], best[1])
+PY
+)
+  if [ -n "$coords" ]; then
+    log "tap tab '$label' via ui-dump at $coords"
+    adb shell input tap $coords
+  else
+    local size w h density x y
+    size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)
+    w=${size%x*}; h=${size#*x}
+    density=$(adb shell wm density | grep -o '[0-9]*' | tail -1)
+    x=$(( w * (2 * slot + 1) / 10 ))
+    y=$(( h - 76 * density / 160 ))
+    log "tap tab '$label' via fallback slot $slot at $x $y (screen $size density $density)"
+    adb shell input tap "$x" "$y"
+  fi
+}
+
+adb wait-for-device
+log "device: $(adb shell getprop ro.product.model) android $(adb shell getprop ro.build.version.release)"
+log "screen: $(adb shell wm size | tail -1) density: $(adb shell wm density | tail -1)"
+
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+
+log "installing $APK"
+adb install -r "$APK" | tee -a "$SUMMARY"
+
+# Fresh installs default to English (AppLocale.DEFAULT_LANGUAGE); the user
+# runs the app in Chinese, so seed the same preference the in-app language
+# switch writes, before first launch.
+printf '%s' "<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name=\"app_language\">zh-CN</string></map>" \
+  | adb shell run-as "$PKG" sh -c 'mkdir -p shared_prefs && cat > shared_prefs/droppilot_preferences.xml' \
+  && log "seeded zh-CN language preference" \
+  || log "WARNING: could not seed language preference, screenshots may be English"
+
+adb logcat -c
+log "launching $PKG/.MainActivity"
+adb shell am start -W -n "$PKG/.MainActivity" | tee -a "$SUMMARY"
+
+sleep 15
+shot "01-home-early"
+# Render free instance cold start can take 50s+; give the first data load room.
+sleep 75
+shot "02-home"
+
+tap_tab "空投库" 1; sleep 30; shot "03-airdrop-hub"
+adb shell input swipe 540 1800 540 700 400; sleep 3; shot "04-airdrop-hub-scrolled"
+
+tap_tab "钱包" 2; sleep 12; shot "05-wallet"
+tap_tab "记账中心" 3; sleep 12; shot "06-accounting"
+tap_tab "我的" 4; sleep 12; shot "07-profile"
+tap_tab "首页" 0; sleep 8
+adb shell input swipe 540 1800 540 700 400; sleep 3; shot "08-home-scrolled"
+
+log "pid: $(adb shell pidof "$PKG" || echo 'NOT RUNNING')"
+adb shell dumpsys window windows 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' > "$OUT/focus.txt" || true
+adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
+grep -iE 'FATAL EXCEPTION|AndroidRuntime|Process: com\.airdrophunter' "$OUT/logcat.txt" > "$OUT/crashes.txt" || true
+log "crash lines: $(wc -l < "$OUT/crashes.txt")"
+log "done"
+ls -la "$OUT" | tee -a "$SUMMARY"
