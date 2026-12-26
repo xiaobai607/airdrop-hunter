@@ -1,9 +1,9 @@
-name: Sync configured airdrop source observations
+name: Sync platform airdrop listings
 
 on:
   workflow_dispatch:
   schedule:
-    # 08:00 Asia/Shanghai (00:00 UTC), gated by source-rights and production configuration.
+    # 08:00 Asia/Shanghai (00:00 UTC)
     - cron: "0 0 * * *"
 
 permissions:
@@ -15,31 +15,22 @@ concurrency:
 
 jobs:
   sync:
-    if: vars.AIRDROP_DISCOVERY_SYNC_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    defaults:
-      run:
-        working-directory: backend
-    env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
-      AIRDROP_GITHUB_RAW_SOURCE_APPROVALS: ${{ vars.AIRDROP_GITHUB_RAW_SOURCE_APPROVALS }}
-      DEXSCREENER_SEARCH_QUERIES: ${{ vars.DEXSCREENER_SEARCH_QUERIES }}
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
-          cache-dependency-path: backend/pyproject.toml
-      - name: Install discovery importer
-        run: pip install .
-      - name: Sync configured source observations
+      - name: Wake Render service and refresh platform listings
         shell: bash
         run: |
-          if [[ -z "$DATABASE_URL" ]]; then
-            echo "::notice::Discovery sync is not configured; skipping."
+          base="https://airdrop-hunter-z6qn.onrender.com"
+          for i in 1 2 3; do
+            if curl -fsS -m 120 "$base/health/ready"; then break; fi
+            echo "wake attempt $i failed, retrying"
+            sleep 20
+          done
+          code=$(curl -sS -m 600 -o /tmp/refresh.json -w '%{http_code}' -X POST "$base/api/airdrops/hub/refresh")
+          cat /tmp/refresh.json; echo
+          if [ "$code" = "429" ]; then
+            echo "Refreshed within the last 5 minutes; treating as success."
             exit 0
           fi
-          python -m scripts.sync_airdrop_hub
+          test "$code" = "200"
