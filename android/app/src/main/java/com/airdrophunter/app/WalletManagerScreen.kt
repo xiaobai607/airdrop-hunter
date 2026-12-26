@@ -2,6 +2,7 @@ package com.airdrophunter.app
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
@@ -380,7 +381,7 @@ fun WalletManagerScreen(
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
                         .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(AppDesignTokens.Radius.Lg.dp))
-                        .androidx.compose.foundation.border(1.dp, MaterialTheme.colorScheme.outlineVariant,
+                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant,
                             RoundedCornerShape(AppDesignTokens.Radius.Lg.dp))
                         .padding(horizontal = 24.dp, vertical = 32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
