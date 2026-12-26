@@ -1417,9 +1417,16 @@ fun AccountingCenterScreen(
                 } else if (ledgerRows.isEmpty()) {
                     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Default.ReceiptLong, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(36.dp))
-                            Text(stringResource(R.string.acct_no_confirmed), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Box(
+                                Modifier.size(64.dp).background(MaterialTheme.colorScheme.primaryContainer,
+                                    androidx.compose.foundation.shape.CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.ReceiptLong, contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                            }
+                            Text(stringResource(R.string.acct_no_confirmed), color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                             Text(stringResource(R.string.acct_no_confirmed_help),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                             AppButton(stringResource(R.string.acct_view_pending), onClick = { selectedSection = "pending" },
