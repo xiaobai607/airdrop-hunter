@@ -614,11 +614,11 @@ def _platform_listing_rejection(record: dict[str, Any], *, now: datetime) -> str
         return "phishing_signal"
     if listing.get("campaign_type") == "platform_activity":
         published_at = record.get("published_at")
-        if not isinstance(published_at, datetime):
-            return "missing_published_at"
-        if published_at < now - timedelta(days=PLATFORM_ACTIVITY_MAX_AGE_DAYS):
+        # Unknown publication dates stay unknown; do not invent a date or
+        # discard an otherwise safe platform listing solely for missing metadata.
+        if isinstance(published_at, datetime) and published_at < now - timedelta(days=PLATFORM_ACTIVITY_MAX_AGE_DAYS):
             return "activity_older_than_90_days"
-        if published_at > now + timedelta(days=7):
+        if isinstance(published_at, datetime) and published_at > now + timedelta(days=7):
             return "published_at_in_future"
     return None
 
