@@ -46,10 +46,11 @@ def build_campaign_scoring_input(campaign: AirdropCampaign) -> dict:
         "corroborated_risk": campaign.corroborated_risk,
         "source_conflict": campaign.source_conflict,
         "low_heat_success_count": campaign.low_heat_success_count,
+        "last_seen_at": campaign.last_seen_at,
     }
 
 
-async def recalculate_campaign_scores(db: AsyncSession) -> dict[str, int]:
+async def recalculate_campaign_scores(db: AsyncSession, *, now=None) -> dict[str, int]:
     """Re-evaluate stored campaigns; publish only when the evidence gates pass."""
     campaigns = list(await db.scalars(
         select(AirdropCampaign).order_by(AirdropCampaign.created_at.asc())
@@ -59,7 +60,10 @@ async def recalculate_campaign_scores(db: AsyncSession) -> dict[str, int]:
     held = 0
 
     for campaign in campaigns:
-        decision = evaluate_campaign(build_campaign_scoring_input(campaign))
+        scoring_input = build_campaign_scoring_input(campaign)
+        if now is not None:
+            scoring_input["evaluated_at"] = now
+        decision = evaluate_campaign(scoring_input)
         changed = any((
             campaign.score != decision["score"],
             campaign.tier != decision["tier"],
