@@ -43,7 +43,7 @@ fun AppButton(
     fontSizeSp: Int = 15
 ) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val active = enabled && !loading
     val background = when (style) {
         AppButtonStyle.PRIMARY -> if (active) colors.primary else colors.primary.copy(alpha = 0.18f)
