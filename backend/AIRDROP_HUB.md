@@ -109,7 +109,7 @@ Binance CMS access does not require an API key. CoinGecko requires the Demo key.
 - `GET /api/airdrops/hub/{id}` — fetches the original Binance CMS article body and metadata.
 - `GET /api/airdrops/hub/status` — latest in-process sync status.
 - `GET /api/airdrops/hub/sources/status` — public, sanitized status for the source adapters (enabled/disabled, last attempt/success, item count, and a short error class). It never returns source URLs, credentials, provider response bodies, or admin review candidates.
-- `POST /api/airdrops/hub/refresh` and compatibility alias `POST /api/airdrops/sync` — trigger the same platform sync, subject to rate limits. The scheduled GitHub workflow invokes the importer only when `AIRDROP_DISCOVERY_SYNC_ENABLED=true` and `DATABASE_URL` is configured.
+- `POST /api/airdrops/hub/refresh` and compatibility alias `POST /api/airdrops/sync` — trigger the same platform sync, subject to rate limits. The scheduled GitHub workflow calls this endpoint daily at 08:00 Asia/Shanghai after waking the Render service; no repository variables or database secrets are needed.
 
 ## Scheduled import
 
@@ -119,7 +119,7 @@ From the repository's `backend` directory:
 python -m scripts.sync_airdrop_hub
 ```
 
-The script runs the platform catalog sync, then attempts campaign market enrichment and score recalculation as separate steps. A failure in one enrichment step is logged without fabricating an airdrop record. Configure a daily Render Cron Job only if the deployment is intended to run this script; this document does not claim that a production cron is already configured.
+The script runs the platform catalog sync, then attempts campaign market enrichment and score recalculation as separate steps. A failure in one enrichment step is logged without fabricating an airdrop record. Production scheduling uses the GitHub workflow `.github/workflows/airdrop-discovery-cron.yml`, which wakes the Render service and calls `POST /api/airdrops/hub/refresh` daily at 08:00 Asia/Shanghai (verified live 2026-12-26).
 
 ## Validation boundary
 
