@@ -1,13 +1,13 @@
 <resources>
-    <string name="tab_accounting">Accounting</string>
+    <string name="tab_accounting">Bills</string>
     <string name="wallet_project_library">My Project Library</string>
     <string name="app_name">DropPilot</string>
-    <string name="tab_home">Home</string><string name="tab_profile">Profile</string><string name="tab_wallet">Wallet</string><string name="tab_community">Community</string>
+    <string name="tab_home">Home</string><string name="tab_profile">Profile</string><string name="tab_wallet">Assets</string><string name="tab_community">Community</string>
     <string name="home_title">Your airdrop command center</string><string name="home_subtitle">Discover, track and manage Web3 opportunities.</string>
     <string name="quick_airdrop">Airdrop directory</string><string name="quick_wallet">Check wallet</string><string name="quick_projects">My projects</string>
     <string name="market_title">Market watch</string><string name="market_provider">Live prices by CoinPaprika</string><string name="add_coin">Add coin</string><string name="remove_coin">Remove</string>
     <string name="coin_id_hint">CoinPaprika ID (e.g. ada-cardano)</string><string name="coin_symbol_hint">Symbol (e.g. ADA)</string><string name="coin_name_hint">Coin name</string>
-    <string name="sources_title">Airdrop directory</string><string name="sources_empty">No sources available.</string><string name="open_site">Open website</string>
+    <string name="sources_title">Airdrop sites</string><string name="sources_empty">No sources available.</string><string name="open_site">Open website</string>
     <string name="wallet_title">Wallet eligibility checker</string><string name="wallet_address_hint">Public wallet address</string><string name="check_now">Check now</string>    <string name="profile_title">My account</string><string name="earnings_title">Earnings overview</string><string name="actual_income">Actual income</string><string name="expected_income">Expected income</string><string name="gas_total">Total gas fees</string><string name="net_income">Net realized income</string><string name="project_count">Projects</string><string name="logout">Log out</string><string name="stats_unavailable">Statistics are temporarily unavailable.</string>
     <string name="projects_title">My projects</string><string name="projects_subtitle">Track your airdrop participation.</string><string name="add_project">Add project</string><string name="project_name">Project name</string><string name="project_description">Description</string><string name="project_status">Status</string><string name="status_tracking">Tracking</string><string name="status_upcoming">Upcoming</string><string name="status_completed">Completed</string><string name="save">Save</string><string name="cancel">Cancel</string><string name="delete">Delete</string><string name="delete_project_title">Delete project?</string><string name="delete_project_message">This action cannot be undone.</string><string name="empty_projects">No projects yet. Add your first project.</string>
     <string name="project_detail">Project details</string><string name="official_website">Official website</string><string name="twitter">X / Twitter</string><string name="deadline">Deadline</string><string name="task_list">Task checklist</string><string name="task_hint">New task</string><string name="add_task">Add task</string><string name="wallet_address">Wallet address</string><string name="expected_reward">Expected reward</string><string name="gas_cost">Gas cost</string><string name="actual_reward">Actual income</string>
@@ -62,18 +62,18 @@
     <string name="profile_actual_income">Realized income</string>
     <string name="profile_estimate_incomplete">Incomplete valuation</string>
     <string name="profile_summary">Projects %1$d · Net P&amp;L %2$s · Completed %3$d · Active days %4$d</string>
-    <string name="profile_data_transfer">Data transfer</string>
+    <string name="profile_data_transfer">Backup</string>
     <string name="profile_processing">Processing…</string>
     <string name="profile_backup">Back up my data</string>
     <string name="profile_import">Import data</string>
-    <string name="profile_backup_help">Supports .ahbackup and .hunter files. Backups are encrypted with your password. Keep the file and password safe to restore your data on another device.</string>
+    <string name="profile_backup_help">Encrypted .ahbackup file; import with the same password on a new device.</string>
     <string name="profile_guest_backup_notice">Account registration and sign-in are currently unavailable. Data sync is still being improved. To reduce the risk of data loss when changing or losing your device, create encrypted backups regularly.</string>
     <string name="profile_stats_error">Account or statistics could not be loaded. The server may be busy.</string>
-    <string name="profile_settings_management">Settings &amp; management</string>
+    <string name="profile_settings_management">Settings</string>
     <string name="profile_settings">Settings</string>
     <string name="profile_security">Security</string>
     <string name="profile_notifications">Notifications</string>
-    <string name="profile_wallets">Wallet management</string>
+    <string name="profile_wallets">Assets</string>
     <string name="profile_about">About</string>
     <string name="profile_about_title">About DropPilot</string>
     <string name="profile_about_description">Wallet tracking, personal accounting, and community tools.</string>
@@ -120,7 +120,7 @@
     <string name="home_add_quick_card">Add shortcut</string>
     <string name="home_no_more_shortcuts">There are no more shortcuts to add.</string>
     <string name="common_close">Close</string>
-    <string name="home_market_board">Market watch</string>
+    <string name="home_market_board">Market</string>
     <string name="common_refreshing">Refreshing…</string>
     <string name="common_refresh">Refresh</string>
     <string name="home_market_unavailable">Live market data is unavailable.</string>
@@ -165,7 +165,7 @@
     <string name="wallet_error_save">Could not save. Check the address and try again.</string>
     <string name="wallet_error_update">Could not update wallet details.</string>
     <string name="wallet_error_delete">Could not delete wallet. Please try again.</string>
-    <string name="wallet_manager_title">My wallets</string>
+    <string name="wallet_manager_title">Assets</string>
     <string name="wallet_subtitle">Manage public addresses and view on-chain activity.</string>
     <string name="wallet_add">Add wallet</string>
     <string name="wallet_connected">WalletConnect connected</string>
@@ -739,7 +739,7 @@
     <string name="acct_existing_projects">Existing projects</string>
     <string name="acct_no_projects">No projects yet. Create one first.</string>
     <string name="acct_selected">Selected</string>
-    <string name="acct_center">Accounting center</string>
+    <string name="acct_center">Bills</string>
     <string name="acct_center_help">Manage actual expenses, realized rewards, and pending records in one place</string>
     <string name="acct_close_center">Close accounting center</string>
     <string name="acct_current_wallet">Current accounting wallet</string>
@@ -943,4 +943,44 @@
     <string name="campaigns_load_failed">Airdrop campaigns are temporarily unavailable.</string>
     <string name="campaigns_refresh_failed">Unable to refresh campaigns. Please try again.</string>
     <string name="hub_source_rate_limited">A source was refreshed recently. Please wait 30 seconds before trying again.</string>
+    <string name="tab_nav">Explore</string>
+    <string name="home_overview_wallets">Saved wallets</string>
+    <string name="home_overview_pending">Pending bills</string>
+    <string name="home_overview_gas">Total Gas</string>
+    <string name="home_tools">Tools</string>
+    <string name="tool_bills">Bills</string>
+    <string name="tool_tron">TRON energy</string>
+    <string name="tool_projects">Projects</string>
+    <string name="tool_community">Community</string>
+    <string name="common_all_arrow">All ›</string>
+    <string name="common_none_short">None yet</string>
+    <string name="wallet_status_saved">%1$d wallets</string>
+    <string name="wallet_status_none">No wallet saved</string>
+    <string name="nav_search_hint">Search sites or domains</string>
+    <string name="nav_cat_all">All</string>
+    <string name="nav_cat_tasks">Quest platforms</string>
+    <string name="nav_cat_directory">Airdrop lists</string>
+    <string name="nav_cat_data">Data &amp; market</string>
+    <string name="nav_desc_galxe">Quests and credentials</string>
+    <string name="nav_desc_layer3">On-chain quests</string>
+    <string name="nav_desc_zealy">Community quests</string>
+    <string name="nav_desc_taskon">Tasks and allowlists</string>
+    <string name="nav_desc_airdrops">Airdrop directory</string>
+    <string name="nav_desc_defillama">DeFi data and airdrops</string>
+    <string name="nav_desc_dropstab">Crypto data and airdrops</string>
+    <string name="nav_desc_cmc">Market and airdrops</string>
+    <string name="nav_desc_rootdata">Web3 project data</string>
+    <string name="assets_saved_count">%1$d wallets saved</string>
+    <string name="assets_connect">Connect wallet</string>
+    <string name="bills_month_gas">Gas this month</string>
+    <string name="bills_month_income">Actual income</string>
+    <string name="bills_pending_count">Pending</string>
+    <string name="bills_tab_pending">Pending</string>
+    <string name="bills_tab_history">History</string>
+    <string name="bills_tab_stats">Stats</string>
+    <string name="community_no_data_short">No community data yet</string>
+    <string name="profile_backup_short">Back up data</string>
+    <string name="profile_import_short">Import data</string>
+    <string name="assets_chains">Chains</string>
+    <string name="assets_connected">Connected</string>
 </resources>
