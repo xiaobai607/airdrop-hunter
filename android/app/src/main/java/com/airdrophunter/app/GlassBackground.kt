@@ -21,7 +21,7 @@ import androidx.compose.runtime.Composable
 fun GlassBackground(
     modifier: Modifier = Modifier,
     blurRadius: Dp = 30.dp,
-    cornerRadius: Dp = 24.dp,
+    cornerRadius: Dp = 12.dp,
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(modifier = modifier) {
@@ -29,10 +29,10 @@ fun GlassBackground(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Color(0x55333B4A), RoundedCornerShape(cornerRadius))
+                    .background(Color(0xFF14181D), RoundedCornerShape(cornerRadius))
                     .blur(blurRadius)
             )
-            Box(Modifier.fillMaxSize().background(Color(0x66303A4A), RoundedCornerShape(cornerRadius)))
+            Box(Modifier.fillMaxSize().background(Color(0xFF14181D), RoundedCornerShape(cornerRadius)))
         } else {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.85f), RoundedCornerShape(cornerRadius)))
         }
