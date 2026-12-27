@@ -1,49 +1,56 @@
 package com.airdrophunter.app
 
 import android.content.Intent
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.zIndex
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.SubcomposeAsyncImage
@@ -52,10 +59,14 @@ import com.airdrophunter.app.data.AirdropSiteStore
 import com.airdrophunter.app.data.CacheStore
 import com.airdrophunter.app.data.GlobalSyncScheduler
 import com.airdrophunter.app.data.WalletDto
+import com.airdrophunter.app.data.summarizePersonalLedgerRows
+import com.airdrophunter.app.ui.components.AppIconButton
 import com.airdrophunter.app.ui.components.AppTextButton
-import com.airdrophunter.app.ui.components.AppTextField
-import com.airdrophunter.app.ui.theme.AppDesignTokens
+import com.airdrophunter.app.ui.components.Hairline
+import com.airdrophunter.app.ui.components.OverviewBand
+import com.airdrophunter.app.ui.components.SectionHeader
 import com.airdrophunter.app.ui.components.appPressFeedback
+import com.airdrophunter.app.ui.theme.AppDesignTokens
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
@@ -64,7 +75,11 @@ import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+/**
+ * Home is a dashboard, not a card feed: overview band, airdrop site grid,
+ * a plain tool row and compact market rows, organised by spacing + hairlines.
+ * The app bar and bottom tabs live in MainActivity.
+ */
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
@@ -75,6 +90,7 @@ fun HomeScreen(
     onOpenProjects: () -> Unit,
     onOpenTronEnergy: () -> Unit = {},
     onOpenAccounting: () -> Unit = {},
+    onOpenCommunity: () -> Unit = {},
     isGuest: Boolean = true,
     onRequireAuth: () -> Unit = {},
     sessionScopeKey: String = "guest",
@@ -96,11 +112,15 @@ fun HomeScreen(
     var marketSymbols by remember { mutableStateOf(defaultMarketSymbols) }
     var marketSymbolDraft by remember { mutableStateOf(defaultMarketSymbols.toSet()) }
     var showMarketEditor by remember { mutableStateOf(false) }
-    var showNotifications by remember { mutableStateOf(false) }
-    var showNavOverlay by remember { mutableStateOf(false) }
-    var siteSearchQuery by remember { mutableStateOf("") }
-    val navSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var sites by remember { mutableStateOf(AirdropSiteStore.defaults) }
+
+    // Overview numbers come from the real local repositories, never placeholders.
+    val accountingRepository = remember(application) { application.appContainer.accountingRepository }
+    val pendingBills by accountingRepository.observePendingBills()
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    var savedWalletCount by remember { mutableStateOf<Int?>(null) }
+    var totalGasUsd by remember { mutableStateOf<Double?>(null) }
+    var hasLedger by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         marketSymbols = runCatching { CacheStore.readMarketDashboardSymbols() }
@@ -110,284 +130,191 @@ fun HomeScreen(
     }
 
     LaunchedEffect(isGuest, sessionScopeKey) {
-        // Entering Home queues a non-blocking refresh check for community and market data.
-        // The worker applies its six-hour success cadence and keeps cached/server data usable.
         GlobalSyncScheduler.enqueueDynamicCatalogWarmup(context)
         sites = withContext(Dispatchers.IO) { AirdropSiteStore.load() }
         homeViewModel.load(isGuest)
+        savedWalletCount = runCatching {
+            application.appContainer.walletRepository.load(isGuest).size
+        }.getOrNull()
+        runCatching { accountingRepository.loadPersonalLedger() }.getOrNull()?.let { rows ->
+            hasLedger = rows.isNotEmpty()
+            totalGasUsd = summarizePersonalLedgerRows(rows).actualGasUsd
+        }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    fun openSite(site: AirdropSite) {
+        scope.launch {
+            val updated = withContext(Dispatchers.IO) { AirdropSiteStore.recordClick(site) }
+            sites = updated
+            val walletRows = withContext(Dispatchers.IO) {
+                val raw = if (isGuest) CacheStore.readLocal("wallets") else CacheStore.read("wallets")
+                val type = object : TypeToken<List<WalletDto>>() {}.type
+                raw?.let { runCatching { Gson().fromJson<List<WalletDto>>(it, type) }.getOrNull() }.orEmpty()
+            }
+            val intent = Intent(context, BrowserActivity::class.java)
+                .putExtra(BrowserActivity.EXTRA_URL, site.url)
+                .putExtra(BrowserActivity.EXTRA_TITLE, site.name)
+                .putExtra(BrowserActivity.EXTRA_WALLETS_JSON, Gson().toJson(walletRows))
+            walletRows.firstOrNull()?.let {
+                intent.putExtra(BrowserActivity.EXTRA_SELECTED_WALLET_ID, it.id)
+            }
+            context.startActivity(intent)
+        }
+    }
+
     Column(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(context.getString(R.string.home_heading), modifier = Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.SemiBold)
-                Text(context.getString(R.string.home_tagline), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall)
+        // 1. Overview band
+        OverviewBand(
+            columns = listOf(
+                stringResource(R.string.home_overview_wallets) to
+                    (savedWalletCount?.toString() ?: "—"),
+                stringResource(R.string.home_overview_pending) to
+                    pendingBills.count { !it.txHash.startsWith("MOCK-") }.toString(),
+                stringResource(R.string.home_overview_gas) to
+                    if (hasLedger && totalGasUsd != null) {
+                        "$" + String.format(Locale.US, "%.2f", totalGasUsd)
+                    } else {
+                        stringResource(R.string.common_none_short)
+                    }
+            )
+        )
+
+        // 2. Airdrop site grid (3 columns, no card backgrounds)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionHeader(
+                title = stringResource(R.string.home_airdrop_directory),
+                actionLabel = stringResource(R.string.common_all_arrow),
+                onAction = onOpenSources
+            )
+            sites.chunked(3).forEach { rowSites ->
+                Row(Modifier.fillMaxWidth()) {
+                    rowSites.forEach { site ->
+                        Column(
+                            Modifier.weight(1f)
+                                .appPressFeedback(onClick = { openSite(site) }, scale = 0.96f)
+                                .padding(vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            FaviconTile(site, Modifier.size(40.dp))
+                            Text(
+                                site.name,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 12.sp,
+                                lineHeight = 15.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                    repeat(3 - rowSites.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                com.airdrophunter.app.ui.components.AppIconButton(
-                    icon = Icons.Outlined.Notifications,
-                    contentDescription = context.getString(R.string.home_notifications),
-                    onClick = { showNotifications = true }
+        }
+
+        Hairline()
+
+        // 3. Tool row: outline icon + label, no containers
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionHeader(title = stringResource(R.string.home_tools))
+            Row(Modifier.fillMaxWidth()) {
+                ToolItem(Icons.Outlined.ReceiptLong, stringResource(R.string.tool_bills), Modifier.weight(1f), onOpenAccounting)
+                ToolItem(Icons.Outlined.Bolt, stringResource(R.string.tool_tron), Modifier.weight(1f), onOpenTronEnergy)
+                ToolItem(Icons.Outlined.FolderOpen, stringResource(R.string.tool_projects), Modifier.weight(1f), onOpenProjects)
+                ToolItem(Icons.Outlined.Public, stringResource(R.string.tool_community), Modifier.weight(1f), onOpenCommunity)
+            }
+        }
+
+        Hairline()
+
+        // 4. Compact market rows
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.home_market_board),
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                AppIconButton(
+                    icon = Icons.Outlined.Search,
+                    contentDescription = stringResource(R.string.home_search_assets),
+                    onClick = onOpenGlobalSearch
+                )
+                AppIconButton(
+                    icon = Icons.Outlined.Edit,
+                    contentDescription = stringResource(R.string.common_edit),
+                    onClick = {
+                        marketSymbolDraft = marketSymbols.toSet()
+                        showMarketEditor = true
+                    }
+                )
+                AppIconButton(
+                    icon = Icons.Outlined.Refresh,
+                    contentDescription = stringResource(R.string.common_refresh),
+                    onClick = { homeViewModel.refresh(isGuest) },
+                    enabled = !state.isRefreshing
                 )
             }
-        }
-
-        var dashboardCards by remember { mutableStateOf(HomeDashboardLayoutStore.load(context)) }
-        var editingDashboard by remember { mutableStateOf(false) }
-        var showAddDashboardCard by remember { mutableStateOf(false) }
-        val dashboardBounds = remember { mutableStateMapOf<String, Rect>() }
-        var activeDragCard by remember { mutableStateOf<String?>(null) }
-        var dashboardDragOffset by remember { mutableStateOf(Offset.Zero) }
-
-        fun saveDashboardCards(updated: List<HomeDashboardCard>) {
-            dashboardCards = updated
-            scope.launch { withContext(Dispatchers.IO) { HomeDashboardLayoutStore.save(context, updated) } }
-        }
-        fun openDashboardCard(id: String) {
-            when (id) {
-                "airdrop_navigation" -> { siteSearchQuery = ""; showNavOverlay = true }
-                "wallet_management" -> onOpenWallet()
-                "tron_energy" -> onOpenTronEnergy()
-                "accounting" -> onOpenAccounting()
-                "project_library" -> onOpenProjects()
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(context.getString(R.string.home_quick_actions), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f))
-                AppTextButton(onClick = { editingDashboard = !editingDashboard }) {
-                    Text(if (editingDashboard) context.getString(R.string.common_done) else context.getString(R.string.common_edit), color = MaterialTheme.colorScheme.primary)
-                }
-            }
-            if (editingDashboard) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppTextButton(onClick = { showAddDashboardCard = true }) { Text(context.getString(R.string.home_add_card)) }
-                    AppTextButton(onClick = { saveDashboardCards(HomeDashboardLayoutStore.defaults) }) {
-                        Text(context.getString(R.string.home_reset_layout))
-                    }
-                }
-                Text(context.getString(R.string.home_card_reorder_help), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                    style = MaterialTheme.typography.labelSmall)
-            }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                maxItemsInEachRow = 2,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                dashboardCards.forEach { card ->
-                    val title = context.getString(HomeDashboardLayoutStore.titleRes(card.id))
-                    val subtitle = context.getString(HomeDashboardLayoutStore.subtitleRes(card.id))
-                    val layout = HomeDashboardLayoutStore.layout(card.id)
-                    val icon = when (card.id) {
-                        "wallet_management" -> Icons.Outlined.AccountBalanceWallet
-                        "tron_energy" -> Icons.Outlined.Shield
-                        "accounting" -> Icons.Outlined.ReceiptLong
-                        "project_library" -> Icons.Outlined.FolderOpen
-                        else -> Icons.Outlined.Search
-                    }
-                    val featured = card.id == "airdrop_navigation"
-                    val iconBackground = MaterialTheme.colorScheme.surfaceVariant
-                    val iconTint = if (featured) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant
-                    val cardTitleColor = MaterialTheme.colorScheme.onSurface
-                    val cardSubtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth(layout.widthFraction)
-                            .height(layout.heightDp.dp)
-                            .onGloballyPositioned { dashboardBounds[card.id] = it.boundsInRoot() }
-                            .graphicsLayer {
-                                if (activeDragCard == card.id) {
-                                    translationX = dashboardDragOffset.x
-                                    translationY = dashboardDragOffset.y
-                                    shadowElevation = 18.dp.toPx()
-                                } else {
-                                    translationX = 0f
-                                    translationY = 0f
-                                    shadowElevation = 0f
-                                }
-                            }
-                            .zIndex(if (activeDragCard == card.id) 1f else 0f)
-                            .appPressFeedback(
-                                onClick = { if (!editingDashboard) openDashboardCard(card.id) },
-                                scale = 0.96f,
-                                enabled = !editingDashboard
-                            )
-                            .then(if (editingDashboard) Modifier.pointerInput(card.id, editingDashboard, dashboardCards) {
-                                detectDragGesturesAfterLongPress(
-                                    onDragStart = { activeDragCard = card.id; dashboardDragOffset = Offset.Zero },
-                                    onDrag = { change, amount -> change.consume(); dashboardDragOffset += amount },
-                                    onDragEnd = {
-                                        val source = dashboardBounds[card.id]
-                                        val center = source?.center?.plus(dashboardDragOffset)
-                                        val target = if (center == null) null else dashboardBounds
-                                            .filterKeys { it != card.id && dashboardCards.any { item -> item.id == it } }
-                                            .minByOrNull { (_, bounds) ->
-                                                val dx = bounds.center.x - center.x
-                                                val dy = bounds.center.y - center.y
-                                                dx * dx + dy * dy
-                                            }?.key
-                                        if (target != null) {
-                                            val mutable = dashboardCards.toMutableList()
-                                            val from = mutable.indexOfFirst { it.id == card.id }
-                                            val to = mutable.indexOfFirst { it.id == target }
-                                            if (from >= 0 && to >= 0 && from != to) {
-                                                val moved = mutable.removeAt(from)
-                                                mutable.add(to, moved)
-                                                saveDashboardCards(mutable)
-                                            }
-                                        }
-                                        activeDragCard = null
-                                        dashboardDragOffset = Offset.Zero
-                                    },
-                                    onDragCancel = { activeDragCard = null; dashboardDragOffset = Offset.Zero }
-                                )
-                            } else Modifier),
-                        shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, if (featured) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant),
-                        elevation = CardDefaults.cardElevation(0.dp)
-                    ) {
-                        if (layout.widthFraction >= 1f) {
-                            Row(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                DashboardIconTile(icon, iconBackground, iconTint, 38.dp)
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(title, color = cardTitleColor, style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.SemiBold)
-                                    Text(subtitle, color = cardSubtitleColor, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                                if (editingDashboard) {
-                                    AppTextButton(onClick = { saveDashboardCards(dashboardCards.filterNot { it.id == card.id }) },
-                                        contentPadding = PaddingValues(horizontal = 4.dp)) { Text(context.getString(R.string.common_remove), color = MaterialTheme.colorScheme.error) }
-                                } else Text(context.getString(R.string.common_open), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
-                            }
-                        } else {
-                            Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    DashboardIconTile(icon, iconBackground, iconTint, 32.dp)
-                                    Spacer(Modifier.weight(1f))
-                                    if (editingDashboard) AppTextButton(
-                                        onClick = { saveDashboardCards(dashboardCards.filterNot { it.id == card.id }) },
-                                        contentPadding = PaddingValues(horizontal = 4.dp)) { Text(context.getString(R.string.common_remove), color = MaterialTheme.colorScheme.error) }
-                                }
-                                Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (showAddDashboardCard) {
-            val available = HomeDashboardLayoutStore.available(dashboardCards.map { it.id }.toSet())
-            AlertDialog(
-                onDismissRequest = { showAddDashboardCard = false },
-                containerColor = MaterialTheme.colorScheme.surface,
-                title = { Text(context.getString(R.string.home_add_quick_card), color = MaterialTheme.colorScheme.onSurface) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (available.isEmpty()) Text(context.getString(R.string.home_no_more_shortcuts), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        available.forEach { id ->
-                            AppTextButton(onClick = {
-                                saveDashboardCards(dashboardCards + HomeDashboardCard(id))
-                                showAddDashboardCard = false
-                            }) { Text(context.getString(HomeDashboardLayoutStore.titleRes(id)), color = MaterialTheme.colorScheme.primary) }
-                        }
-                    }
-                },
-                confirmButton = { AppTextButton(onClick = { showAddDashboardCard = false }) { Text(context.getString(R.string.common_close)) } }
-            )
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(context.getString(R.string.home_market_board), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.weight(1f))
-                AppTextButton(onClick = {
-                    marketSymbolDraft = marketSymbols.toSet()
-                    showMarketEditor = true
-                }) { Text(context.getString(R.string.common_edit), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium) }
-                AppTextButton(
-                    onClick = { homeViewModel.refresh(isGuest) },
-                    enabled = !state.isRefreshing,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
-                ) {
-                    Text(
-                        if (state.isRefreshing) context.getString(R.string.common_refreshing) else context.getString(R.string.common_refresh),
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.labelMedium
-                    )
-                }
-            }
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                elevation = CardDefaults.cardElevation(0.dp)
-            ) {
-                when {
-                    state.isLoading && state.market.isEmpty() -> Box(
-                        Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center
-                    ) { CircularProgressIndicator(color = MaterialTheme.colorScheme.primary) }
-                    state.market.isEmpty() -> Column(
-                        Modifier.fillMaxWidth().padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(context.getString(R.string.home_market_unavailable), color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        Text(context.getString(R.string.common_check_network),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        AppTextButton(onClick = { homeViewModel.refresh(isGuest) }, contentPadding = PaddingValues(0.dp)) {
-                            Text(context.getString(R.string.common_retry), color = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                    else -> Column {
-                        val visibleMarket = state.market.filter { ticker ->
-                            ticker.symbol.substringBefore("-").uppercase(Locale.US) in marketSymbols
-                        }
-                        if (visibleMarket.isEmpty()) {
-                            Text(context.getString(R.string.home_no_market_data), modifier = Modifier.padding(16.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f), style = MaterialTheme.typography.bodySmall)
-                        } else visibleMarket.forEachIndexed { index, ticker ->
-                            MarketRow(ticker) { symbol -> onOpenMarketDetail(symbol) }
-                            if (index != visibleMarket.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        }
-                    }
-                }
-            }
-            Surface(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                    .appPressFeedback(onClick = onOpenGlobalSearch, scale = 1f),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            when {
+                state.isLoading && state.market.isEmpty() -> Row(
+                    Modifier.fillMaxWidth().padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(Icons.Outlined.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-                    Text(context.getString(R.string.home_search_assets), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium)
+                    CircularProgressIndicator(
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp
+                    )
+                    Text(
+                        stringResource(R.string.home_market_waiting),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp
+                    )
+                }
+                state.market.isEmpty() -> Row(
+                    Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.home_market_unavailable),
+                        modifier = Modifier.weight(1f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp
+                    )
+                    AppTextButton(
+                        onClick = { homeViewModel.refresh(isGuest) },
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
+                    ) {
+                        Text(stringResource(R.string.common_retry), color = MaterialTheme.colorScheme.primary, fontSize = 13.sp)
+                    }
+                }
+                else -> {
+                    val visibleMarket = state.market.filter { ticker ->
+                        ticker.symbol.substringBefore("-").uppercase(Locale.US) in marketSymbols
+                    }
+                    if (visibleMarket.isEmpty()) {
+                        Text(
+                            stringResource(R.string.home_no_market_data),
+                            modifier = Modifier.padding(vertical = 10.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 13.sp
+                        )
+                    } else {
+                        visibleMarket.forEachIndexed { index, ticker ->
+                            MarketRow(ticker) { symbol -> onOpenMarketDetail(symbol) }
+                            if (index != visibleMarket.lastIndex) Hairline()
+                        }
+                    }
                 }
             }
             Text(
@@ -404,201 +331,88 @@ fun HomeScreen(
                     else -> context.getString(R.string.home_market_waiting)
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                style = MaterialTheme.typography.labelSmall
+                fontSize = 11.sp,
+                modifier = Modifier.padding(top = 6.dp)
             )
         }
-        if (showMarketEditor) {
-            AlertDialog(
-                onDismissRequest = { showMarketEditor = false },
-                containerColor = MaterialTheme.colorScheme.surface,
-                title = { Text(context.getString(R.string.home_custom_market), color = MaterialTheme.colorScheme.onSurface) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(context.getString(R.string.home_market_select_help), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall)
-                        listOf("BTC", "ETH", "SOL", "BNB", "TRX", "XRP").forEach { symbol ->
-                            Row(Modifier.fillMaxWidth().appPressFeedback(onClick = {
-                                marketSymbolDraft = if (symbol in marketSymbolDraft) marketSymbolDraft - symbol
-                                    else marketSymbolDraft + symbol
-                            }, scale = 1f).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(checked = symbol in marketSymbolDraft, onCheckedChange = { checked ->
-                                    marketSymbolDraft = if (checked) marketSymbolDraft + symbol else marketSymbolDraft - symbol
-                                })
-                                Text(symbol, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                    }
-                },
-                confirmButton = {
-                    AppTextButton(enabled = marketSymbolDraft.isNotEmpty(), onClick = {
-                        val saved = listOf("BTC", "ETH", "SOL", "BNB", "TRX", "XRP").filter { it in marketSymbolDraft }
-                        marketSymbols = saved
-                        showMarketEditor = false
-                        scope.launch { runCatching { CacheStore.saveMarketDashboardSymbols(saved) } }
-                    }) { Text(context.getString(R.string.common_save)) }
-                },
-                dismissButton = {
-                    AppTextButton(onClick = {
-                        marketSymbolDraft = defaultMarketSymbols.toSet()
-                        marketSymbols = defaultMarketSymbols
-                        showMarketEditor = false
-                        scope.launch { runCatching { CacheStore.saveMarketDashboardSymbols(defaultMarketSymbols) } }
-                    }) { Text(context.getString(R.string.common_reset)) }
-                }
-            )
-        }
-
-        Spacer(Modifier.height(8.dp))
-    }
+        Spacer(Modifier.height(4.dp))
     }
 
-    if (showNavOverlay) {
-        ModalBottomSheet(
-            onDismissRequest = {
-                showNavOverlay = false
-                siteSearchQuery = ""
-            },
-            sheetState = navSheetState,
-            shape = RoundedCornerShape(
-                topStart = AppDesignTokens.Radius.Xl.dp,
-                topEnd = AppDesignTokens.Radius.Xl.dp
-            ),
+    if (showMarketEditor) {
+        AlertDialog(
+            onDismissRequest = { showMarketEditor = false },
             containerColor = MaterialTheme.colorScheme.surface,
-            scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f),
-            dragHandle = { BottomSheetDefaults.DragHandle(width = 36.dp, height = 4.dp) }
-        ) {
-            val filteredSites = remember(sites, siteSearchQuery) {
-                sites.filter {
-                    it.name.contains(siteSearchQuery, ignoreCase = true) ||
-                        it.domain.contains(siteSearchQuery, ignoreCase = true)
-                }
-            }
-            Column(
-                Modifier.fillMaxWidth().heightIn(max = 720.dp)
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Column(
-                    Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.Start,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        context.getString(R.string.home_airdrop_directory),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Text(
-                        context.getString(R.string.home_site_count, sites.size), 
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-                AppTextField(
-                    value = siteSearchQuery,
-                    onValueChange = { siteSearchQuery = it },
-                    placeholder = context.getString(R.string.home_search_site),
-                    trailingClear = true
-                )
-                if (filteredSites.isEmpty()) {
-                    Box(
-                        Modifier.fillMaxWidth().height(120.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            if (sites.isEmpty()) context.getString(R.string.home_no_sites) else context.getString(R.string.home_no_site_match),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                } else {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
-                        modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
-                        contentPadding = PaddingValues(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(filteredSites, key = { it.id }) { site ->
-                            Column(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(AppDesignTokens.Radius.Md.dp))
-                                    .appPressFeedback(
-                                        onClick = {
-                                            scope.launch {
-                                                navSheetState.hide()
-                                                showNavOverlay = false
-                                                siteSearchQuery = ""
-                                                val updated = withContext(Dispatchers.IO) {
-                                                    AirdropSiteStore.recordClick(site)
-                                                }
-                                                sites = updated
-                                                val walletRows = withContext(Dispatchers.IO) {
-                                                    val raw = if (isGuest) CacheStore.readLocal("wallets") else CacheStore.read("wallets")
-                                                    val type = object : TypeToken<List<WalletDto>>() {}.type
-                                                    raw?.let { runCatching { Gson().fromJson<List<WalletDto>>(it, type) }.getOrNull() }.orEmpty()
-                                                }
-                                                val intent = Intent(context, BrowserActivity::class.java)
-                                                    .putExtra(BrowserActivity.EXTRA_URL, site.url)
-                                                    .putExtra(BrowserActivity.EXTRA_TITLE, site.name)
-                                                    .putExtra(BrowserActivity.EXTRA_WALLETS_JSON, Gson().toJson(walletRows))
-                                                walletRows.firstOrNull()?.let {
-                                                    intent.putExtra(BrowserActivity.EXTRA_SELECTED_WALLET_ID, it.id)
-                                                }
-                                                context.startActivity(intent)
-                                            }
-                                        },
-                                        scale = 0.94f
-                                    )
-                                     .background(MaterialTheme.colorScheme.surface)
-                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(AppDesignTokens.Radius.Md.dp))
-                                    .padding(12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Surface(
-                                    modifier = Modifier.size(44.dp),
-                                    shape = RoundedCornerShape(AppDesignTokens.Radius.Md.dp),
-                                    color = MaterialTheme.colorScheme.surface,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                                ) {
-                                    FaviconTile(site, Modifier.fillMaxSize().padding(8.dp))
-                                }
-                                Text(
-                                    site.name,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
+            title = { Text(context.getString(R.string.home_custom_market), color = MaterialTheme.colorScheme.onSurface) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(context.getString(R.string.home_market_select_help), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall)
+                    listOf("BTC", "ETH", "SOL", "BNB", "TRX", "XRP").forEach { symbol ->
+                        Row(Modifier.fillMaxWidth().appPressFeedback(onClick = {
+                            marketSymbolDraft = if (symbol in marketSymbolDraft) marketSymbolDraft - symbol
+                                else marketSymbolDraft + symbol
+                        }, scale = 1f).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = symbol in marketSymbolDraft, onCheckedChange = { checked ->
+                                marketSymbolDraft = if (checked) marketSymbolDraft + symbol else marketSymbolDraft - symbol
+                            })
+                            Text(symbol, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
+            },
+            confirmButton = {
+                AppTextButton(enabled = marketSymbolDraft.isNotEmpty(), onClick = {
+                    val saved = listOf("BTC", "ETH", "SOL", "BNB", "TRX", "XRP").filter { it in marketSymbolDraft }
+                    marketSymbols = saved
+                    showMarketEditor = false
+                    scope.launch { runCatching { CacheStore.saveMarketDashboardSymbols(saved) } }
+                }) { Text(context.getString(R.string.common_save)) }
+            },
+            dismissButton = {
+                AppTextButton(onClick = {
+                    marketSymbolDraft = defaultMarketSymbols.toSet()
+                    marketSymbols = defaultMarketSymbols
+                    showMarketEditor = false
+                    scope.launch { runCatching { CacheStore.saveMarketDashboardSymbols(defaultMarketSymbols) } }
+                }) { Text(context.getString(R.string.common_reset)) }
             }
-        }
+        )
     }
-
-    if (showNotifications) AlertDialog(
-        onDismissRequest = { showNotifications = false }, containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text(context.getString(R.string.home_notifications), color = MaterialTheme.colorScheme.onSurface) },
-        text = { Text(context.getString(R.string.home_notifications_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) },
-        confirmButton = { AppTextButton(onClick = { showNotifications = false }) { Text(context.getString(R.string.common_close)) } }
-    )
 }
 
 @Composable
-private fun FaviconTile(site: AirdropSite, modifier: Modifier = Modifier) {
+private fun ToolItem(icon: ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier.appPressFeedback(onClick = onClick, scale = 0.96f).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            icon, contentDescription = label,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(24.dp)
+        )
+        Text(
+            label,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+fun SiteFavicon(site: AirdropSite, modifier: Modifier = Modifier) {
     val primaryUrl = "https://www.google.com/s2/favicons?domain=${site.domain}&sz=128"
     val fallbackUrl = "https://icons.duckduckgo.com/ip3/${site.domain}.ico"
     var useFallback by remember(site.id) { mutableStateOf(false) }
     SubcomposeAsyncImage(
         model = if (useFallback) fallbackUrl else primaryUrl,
         contentDescription = site.name,
-        modifier = modifier.clip(RoundedCornerShape(AppDesignTokens.Radius.Sm.dp)),
+        modifier = modifier.clip(RoundedCornerShape(10.dp)),
         contentScale = ContentScale.Fit,
         loading = { FaviconLetter(site) },
         error = {
@@ -611,9 +425,16 @@ private fun FaviconTile(site: AirdropSite, modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun FaviconTile(site: AirdropSite, modifier: Modifier = Modifier) {
+    SiteFavicon(site, modifier)
+}
+
+@Composable
 private fun FaviconLetter(site: AirdropSite) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(AppDesignTokens.Radius.Sm.dp)),
-        contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(10.dp)),
+        contentAlignment = Alignment.Center
+    ) {
         Text(site.name.take(1).uppercase(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -627,159 +448,56 @@ private fun MarketRow(ticker: com.airdrophunter.app.data.OkxTicker, onClick: (St
     }.format(ticker.lastPrice)
     val change = String.format(Locale.US, "%+.2f%%", ticker.change24hPercent)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 60.dp)
+        Modifier.fillMaxWidth().heightIn(min = 52.dp)
             .appPressFeedback(onClick = { onClick(ticker.symbol.substringBefore("-").uppercase(Locale.US)) }, scale = 1f)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Box(
-            Modifier.size(38.dp).clip(androidx.compose.foundation.shape.CircleShape)
+            Modifier.size(28.dp).clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
-            Text(ticker.symbol.substringBefore("-").uppercase(Locale.US).take(1),
-                color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold)
+            Text(
+                ticker.symbol.substringBefore("-").uppercase(Locale.US).take(1),
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(ticker.symbol, color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                ticker.symbol,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
             Text(
                 ticker.displayName,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                style = MaterialTheme.typography.labelSmall,
+                fontSize = 11.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(
                 "$ $price",
                 color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodyMedium,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End
             )
-            Text(change, color = if (ticker.change24hPercent >= 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.labelSmall)
+            Text(
+                change,
+                color = if (ticker.change24hPercent >= 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+                fontSize = 11.sp
+            )
         }
-    }
-}
-
-
-@Composable
-private fun ShortcutCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.wrapContentHeight()
-            .appPressFeedback(onClick = onClick, scale = 0.96f),
-        shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(0.dp)
-    ) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
-            Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-
-@Composable
-private fun DashboardIconTile(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    backgroundColor: Color,
-    iconColor: Color,
-    size: androidx.compose.ui.unit.Dp
-) {
-    Box(
-        Modifier.size(size).clip(RoundedCornerShape(AppDesignTokens.Radius.Md.dp)).background(backgroundColor),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(size * 0.52f))
-    }
-}
-
-
-private data class HomeDashboardCard(val id: String)
-
-/**
- * Developer-owned visual specification. User preferences persist card IDs/order only;
- * they cannot change width, height, span, or other layout dimensions.
- * Add new card types here when new Home features are introduced.
- */
-private data class HomeDashboardCardSpec(
-    val widthFraction: Float,
-    val heightDp: Int
-)
-
-private object HomeDashboardLayoutStore {
-    private val cardSpecs = mapOf(
-        "airdrop_navigation" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 68),
-        "wallet_management" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
-        "tron_energy" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 68),
-        "accounting" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
-        "project_library" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104)
-    )
-
-    fun layout(id: String): HomeDashboardCardSpec =
-        cardSpecs[id] ?: HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104)
-
-    val defaults = listOf(
-        HomeDashboardCard("airdrop_navigation"),
-        HomeDashboardCard("accounting"),
-        HomeDashboardCard("wallet_management"),
-        HomeDashboardCard("tron_energy"),
-    )
-    private val supported = listOf("airdrop_navigation", "accounting", "wallet_management", "tron_energy", "project_library")
-    fun titleRes(id: String): Int = when (id) {
-        "airdrop_navigation" -> R.string.home_card_airdrop_title
-        "accounting" -> R.string.home_card_accounting_title
-        "wallet_management" -> R.string.home_card_wallet_title
-        "tron_energy" -> R.string.home_card_tron_title
-        "project_library" -> R.string.home_card_projects_title
-        else -> R.string.home_quick_actions
-    }
-    fun subtitleRes(id: String): Int = when (id) {
-        "airdrop_navigation" -> R.string.home_card_airdrop_subtitle
-        "accounting" -> R.string.home_card_accounting_subtitle
-        "wallet_management" -> R.string.home_card_wallet_subtitle
-        "tron_energy" -> R.string.home_card_tron_subtitle
-        "project_library" -> R.string.home_card_projects_subtitle
-        else -> R.string.home_card_subtitle_empty
-    }
-    fun available(selected: Set<String>) = supported.filterNot { it in selected }
-    fun load(context: android.content.Context): List<HomeDashboardCard> {
-        val preferences = context.getSharedPreferences("home_dashboard_layout", android.content.Context.MODE_PRIVATE)
-        val raw = preferences.getString("cards", null) ?: return defaults
-        val type = object : TypeToken<List<HomeDashboardCard>>() {}.type
-        val parsed = runCatching { Gson().fromJson<List<HomeDashboardCard>>(raw, type) }.getOrNull() ?: return defaults
-        val valid = parsed.filter { it.id in supported }.distinctBy { it.id }
-            .map { HomeDashboardCard(it.id) }.toMutableList()
-        // v6: airdrop discovery list removed; navigation card stays and leads Home.
-        if (preferences.getInt("layout_version", 0) < 6) {
-            valid.removeAll { it.id == "airdrop_campaigns" }
-            if (valid.none { it.id == "airdrop_navigation" }) valid.add(0, HomeDashboardCard("airdrop_navigation"))
-            preferences.edit().putInt("layout_version", 6).apply()
-        }
-        if (valid.none { it.id == "accounting" }) valid.add(minOf(1, valid.size), HomeDashboardCard("accounting"))
-        if (valid.isEmpty()) return defaults
-        return valid
-    }
-    fun save(context: android.content.Context, cards: List<HomeDashboardCard>) {
-        val valid = cards.filter { it.id in supported }.distinctBy { it.id }
-        context.getSharedPreferences("home_dashboard_layout", android.content.Context.MODE_PRIVATE)
-            .edit().putString("cards", Gson().toJson(valid)).putInt("layout_version", 6).apply()
     }
 }
