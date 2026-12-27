@@ -26,6 +26,13 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.airdrophunter.app.ui.components.appPressFeedback
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -180,7 +188,7 @@ private val startupSyncLock = Any()
 
 private data class Destination(val label: Int, val icon: ImageVector)
 
-private enum class AppOverlay { NONE, SOURCES, WALLET_MANAGER, PROJECT_LIBRARY, GLOBAL_SEARCH, MARKET_DETAIL, TRON_ENERGY }
+private enum class AppOverlay { NONE, WALLET_MANAGER, PROJECT_LIBRARY, GLOBAL_SEARCH, MARKET_DETAIL, TRON_ENERGY, COMMUNITY, PROFILE }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -215,7 +223,14 @@ private fun AirdropHunterApp(
     }
 
     val hasSecondaryDestination = activeOverlay != AppOverlay.NONE || selectedProject != null || selectedCommunityProject != null
-    val showTopBar = activeOverlay in setOf(AppOverlay.SOURCES, AppOverlay.WALLET_MANAGER, AppOverlay.PROJECT_LIBRARY, AppOverlay.MARKET_DETAIL, AppOverlay.TRON_ENERGY) || selectedProject != null || selectedCommunityProject != null
+    var showNotifications by rememberSaveable { mutableStateOf(false) }
+    var savedWalletCount by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(tab, activeOverlay, sessionScopeKey) {
+        savedWalletCount = runCatching {
+            val app = context.applicationContext as AirdropHunterApplication
+            app.appContainer.walletRepository.load(isGuest).size
+        }.getOrNull()
+    }
 
     val navigateBack: () -> Unit = {
         when {
@@ -226,13 +241,13 @@ private fun AirdropHunterApp(
     }
     BackHandler(hasSecondaryDestination) { navigateBack() }
 
-    // Canonical bottom navigation: Home, Community, Wallet, Accounting, Profile.
+    // Bottom navigation: Home, Explore, Assets, Bills. Community opens from
+    // the Home tool row; Profile opens from the top-bar avatar.
     val destinations = listOf(
         Destination(R.string.tab_home, Icons.Outlined.Home),
-        Destination(R.string.tab_community, Icons.Outlined.Public),
+        Destination(R.string.tab_nav, Icons.Outlined.Explore),
         Destination(R.string.tab_wallet, Icons.Outlined.AccountBalanceWallet),
-        Destination(R.string.tab_accounting, Icons.Outlined.ReceiptLong),
-        Destination(R.string.tab_profile, Icons.Outlined.Person)
+        Destination(R.string.tab_accounting, Icons.Outlined.ReceiptLong)
     )
     val projectTransitionSnapshots = remember { mutableStateMapOf<String, ProjectDto>() }
     val communityTransitionSnapshots = remember { mutableStateMapOf<String, ProjectDto>() }
@@ -243,7 +258,6 @@ private fun AirdropHunterApp(
         selectedCommunityProject?.let { communityTransitionSnapshots[it.id] = it }
     }
     val currentRouteKey = when {
-        activeOverlay == AppOverlay.SOURCES -> "sources"
         activeOverlay == AppOverlay.TRON_ENERGY -> "tron-energy"
         activeOverlay == AppOverlay.GLOBAL_SEARCH -> "global-search"
         activeOverlay == AppOverlay.MARKET_DETAIL -> "market-detail"
@@ -251,10 +265,11 @@ private fun AirdropHunterApp(
         selectedCommunityProject != null -> "community:${selectedCommunityProject!!.id}"
         selectedProject != null -> "project:${selectedProject!!.id}"
         activeOverlay == AppOverlay.PROJECT_LIBRARY -> "project-library"
+        activeOverlay == AppOverlay.COMMUNITY -> "community-square"
+        activeOverlay == AppOverlay.PROFILE -> "profile"
         else -> "tab:$tab"
     }
     val secondaryTitle = when {
-        activeOverlay == AppOverlay.SOURCES -> stringResource(R.string.sources_title)
         activeOverlay == AppOverlay.WALLET_MANAGER -> stringResource(R.string.main_overlay_wallet_manager)
         activeOverlay == AppOverlay.GLOBAL_SEARCH -> stringResource(R.string.main_overlay_global_search)
         activeOverlay == AppOverlay.MARKET_DETAIL -> stringResource(R.string.main_market_detail_title, selectedMarketSymbol)
@@ -262,6 +277,8 @@ private fun AirdropHunterApp(
         selectedCommunityProject != null -> stringResource(R.string.main_overlay_project_community)
         selectedProject != null -> stringResource(R.string.project_detail)
         activeOverlay == AppOverlay.PROJECT_LIBRARY -> stringResource(R.string.wallet_project_library)
+        activeOverlay == AppOverlay.COMMUNITY -> stringResource(R.string.tab_community)
+        activeOverlay == AppOverlay.PROFILE -> stringResource(R.string.tab_profile)
         else -> stringResource(R.string.project_detail)
     }
 
@@ -269,30 +286,91 @@ private fun AirdropHunterApp(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (showTopBar) {
-                CenterAlignedTopAppBar(
-                    modifier = Modifier.height(56.dp),
-                    title = {
-                        Text(
-                            secondaryTitle,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            style = MaterialTheme.typography.titleLarge,
-                            maxLines = 1,
-                            modifier = Modifier.semantics { heading() }
-                        )
-                    },
-                    navigationIcon = {
-                        com.airdrophunter.app.ui.components.AppIconButton(
-                            icon = Icons.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                            onClick = navigateBack
-                        )
-                    },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        titleContentColor = MaterialTheme.colorScheme.onBackground
+            if (hasSecondaryDestination) {
+                // Secondary pages: back + small title only.
+                Row(
+                    Modifier.fillMaxWidth().height(52.dp)
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    com.airdrophunter.app.ui.components.AppIconButton(
+                        icon = Icons.Outlined.ArrowBack,
+                        contentDescription = stringResource(R.string.back),
+                        onClick = navigateBack
                     )
-                )
+                    Text(
+                        secondaryTitle,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        modifier = Modifier.padding(start = 4.dp).semantics { heading() }
+                    )
+                }
+            } else {
+                // Unified 52dp app bar on every tab: wordmark left,
+                // wallet status + notifications + avatar right.
+                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
+                    Row(
+                        Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "DropPilot",
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f).semantics { heading() }
+                        )
+                        Row(
+                            Modifier.appPressFeedback(onClick = { tab = 2 }, scale = 1f)
+                                .padding(horizontal = 6.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Box(
+                                Modifier.size(7.dp).clip(CircleShape).background(
+                                    if ((savedWalletCount ?: 0) > 0) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                                )
+                            )
+                            Text(
+                                if ((savedWalletCount ?: 0) > 0) {
+                                    stringResource(R.string.wallet_status_saved, savedWalletCount ?: 0)
+                                } else {
+                                    stringResource(R.string.wallet_status_none)
+                                },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 12.sp,
+                                maxLines = 1
+                            )
+                        }
+                        com.airdrophunter.app.ui.components.AppIconButton(
+                            icon = Icons.Outlined.Notifications,
+                            contentDescription = stringResource(R.string.home_notifications),
+                            onClick = { showNotifications = true }
+                        )
+                        Box(
+                            Modifier.size(30.dp).clip(CircleShape)
+                                .semantics { contentDescription = "profile-avatar" }
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .appPressFeedback(onClick = { activeOverlay = AppOverlay.PROFILE }, scale = 0.96f),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                "G",
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                    Box(
+                        Modifier.fillMaxWidth().height(1.dp)
+                            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    )
+                }
             }
         },
         bottomBar = {
@@ -349,7 +427,20 @@ private fun AirdropHunterApp(
                 label = "app-page-transition"
             ) { route ->
                 when {
-                    route == "sources" -> SourcesScreen(Modifier.fillMaxSize())
+                    route == "community-square" -> CommunitySquareScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        onProjectSelected = { id, name, description ->
+                            selectedCommunityProject = ProjectDto("community:$id", name, description, "tracking", communityOfficialId = id)
+                        }
+                    )
+                    route == "profile" -> ProfileScreen(
+                        Modifier.fillMaxSize(),
+                        onLogout,
+                        isGuest,
+                        onRequireAuth,
+                        onManageWallets = { activeOverlay = AppOverlay.NONE; tab = 2 },
+                        sessionScopeKey = sessionScopeKey
+                    )
                     route == "tron-energy" -> TronEnergyAssistantScreen(
                         modifier = Modifier.fillMaxSize(),
                         onBack = { activeOverlay = AppOverlay.NONE },
@@ -442,28 +533,24 @@ private fun AirdropHunterApp(
                     route == "tab:0" -> tabStateHolder.SaveableStateProvider("bottom-tab-0") {
                         HomeScreen(
                             modifier = Modifier.fillMaxSize(),
-                            onOpenSources = { activeOverlay = AppOverlay.SOURCES },
+                            onOpenSources = { tab = 1 },
                             onOpenWallet = { tab = 2 },
                             onOpenGlobalSearch = { activeOverlay = AppOverlay.GLOBAL_SEARCH },
                             onOpenMarketDetail = { symbol ->
                                 selectedMarketSymbol = symbol
                                 activeOverlay = AppOverlay.MARKET_DETAIL
                             },
-                            onOpenProjects = { tab = 2; activeOverlay = AppOverlay.PROJECT_LIBRARY },
+                            onOpenProjects = { activeOverlay = AppOverlay.PROJECT_LIBRARY },
                             onOpenTronEnergy = { activeOverlay = AppOverlay.TRON_ENERGY },
                             onOpenAccounting = { tab = 3 },
+                            onOpenCommunity = { activeOverlay = AppOverlay.COMMUNITY },
                             isGuest = isGuest,
                             onRequireAuth = onRequireAuth,
                             sessionScopeKey = sessionScopeKey
                         )
                     }
                     route == "tab:1" -> tabStateHolder.SaveableStateProvider("bottom-tab-1") {
-                        CommunitySquareScreen(
-                            modifier = Modifier.fillMaxSize(),
-                            onProjectSelected = { id, name, description ->
-                                selectedCommunityProject = ProjectDto("community:$id", name, description, "tracking", communityOfficialId = id)
-                            }
-                        )
+                        SourcesScreen(Modifier.fillMaxSize(), isGuest = isGuest)
                     }
                     route == "tab:2" -> tabStateHolder.SaveableStateProvider("bottom-tab-2") {
                         WalletManagerScreen(
@@ -505,18 +592,34 @@ private fun AirdropHunterApp(
                             }
                         )
                     }
-                    else -> tabStateHolder.SaveableStateProvider("bottom-tab-4") {
-                        ProfileScreen(
-                            Modifier.fillMaxSize(),
-                            onLogout,
-                            isGuest,
-                            onRequireAuth,
-                            onManageWallets = { tab = 2 },
-                            sessionScopeKey = sessionScopeKey
+                    else -> tabStateHolder.SaveableStateProvider("bottom-tab-3") {
+                        AccountingCenterScreen(
+                            modifier = Modifier.fillMaxSize(),
+                            isGuest = isGuest,
+                            onClose = { tab = 0 },
+                            showClose = false,
+                            onConnectWallet = {
+                                reopenAccountingAfterWalletManager = true
+                                launchWalletConnectOnOpen = true
+                                activeOverlay = AppOverlay.WALLET_MANAGER
+                            }
                         )
                     }
                 }
             }
         }
+    }
+    if (showNotifications) {
+        AlertDialog(
+            onDismissRequest = { showNotifications = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text(stringResource(R.string.home_notifications), color = MaterialTheme.colorScheme.onSurface) },
+            text = { Text(stringResource(R.string.home_notifications_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            confirmButton = {
+                com.airdrophunter.app.ui.components.AppTextButton(onClick = { showNotifications = false }) {
+                    Text(stringResource(R.string.common_close))
+                }
+            }
+        )
     }
 }
