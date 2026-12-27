@@ -8,7 +8,8 @@ DropPilot 是 Android 钱包与记账工具：首页行情看板与快捷入口�
 
 ## 当前决策（2026-12-27）
 
-- **空投发现功能已删除。** 按用户决定，APP 去掉空投库/空投活动/空投导航入口与页面，底部 tab 改为「社区」直接打开微社区广场；后端下线空投发现接口（`/api/airdrop-campaigns`、`/api/airdrops/hub/*`、`/api/airdrops`、`/api/airdrops/discovery/*`、`/api/sources`）；每日平台同步 workflow 已删除并停用。
+- **平台空投发现列表已删除，空投导航保留。** APP 去掉空投库/空投活动入口与页面，底部 tab 改为「社区」直接打开微社区广场；首页保留「空投导航」官方网站目录，点击用内置浏览器打开（可连接钱包、签名经钱包确认）；后端下线空投发现接口（`/api/airdrop-campaigns`、`/api/airdrops/hub/*`、`/api/airdrops`、`/api/airdrops/discovery/*`、`/api/sources`）；每日平台同步 workflow 已删除并停用。
+- **链上费用自动入账。** 已保存/已连接钱包每 8 小时同步一次链上交易，近 30 天内由钱包支付的已确认交易费用自动生成待确认账单（按链+地址+txHash 去重），用户在记账中心确认归属项目。EVM 历史查询优先 Etherscan（需后端配置免费 `ETHERSCAN_API_KEY` 覆盖 ETH/BNB/Polygon/Arbitrum/Optimism/Base/Avalanche）；未配置时用 Routescan 免 key 覆盖 Ethereum/Avalanche，其余 EVM 链标注不可用。TRON/Solana/Bitcoin 走各自公开接口。
 - 存量空投数据表未删（无破坏性迁移），相关 service 代码保留但接口不再注册。
 - 注册/登录、私有云恢复、聊天、群组、私信不在当前版本范围。
 - 零成本数据源：不使用付费 API、付费抓取或付费代理。

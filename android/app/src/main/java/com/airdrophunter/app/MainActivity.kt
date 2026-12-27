@@ -183,7 +183,7 @@ private val startupSyncLock = Any()
 
 private data class Destination(val label: Int, val icon: ImageVector)
 
-private enum class AppOverlay { NONE, WALLET_MANAGER, PROJECT_LIBRARY, GLOBAL_SEARCH, MARKET_DETAIL, TRON_ENERGY }
+private enum class AppOverlay { NONE, SOURCES, WALLET_MANAGER, PROJECT_LIBRARY, GLOBAL_SEARCH, MARKET_DETAIL, TRON_ENERGY }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -218,7 +218,7 @@ private fun AirdropHunterApp(
     }
 
     val hasSecondaryDestination = activeOverlay != AppOverlay.NONE || selectedProject != null || selectedCommunityProject != null
-    val showTopBar = activeOverlay in setOf(AppOverlay.WALLET_MANAGER, AppOverlay.PROJECT_LIBRARY, AppOverlay.MARKET_DETAIL, AppOverlay.TRON_ENERGY) || selectedProject != null || selectedCommunityProject != null
+    val showTopBar = activeOverlay in setOf(AppOverlay.SOURCES, AppOverlay.WALLET_MANAGER, AppOverlay.PROJECT_LIBRARY, AppOverlay.MARKET_DETAIL, AppOverlay.TRON_ENERGY) || selectedProject != null || selectedCommunityProject != null
 
     val navigateBack: () -> Unit = {
         when {
@@ -246,6 +246,7 @@ private fun AirdropHunterApp(
         selectedCommunityProject?.let { communityTransitionSnapshots[it.id] = it }
     }
     val currentRouteKey = when {
+        activeOverlay == AppOverlay.SOURCES -> "sources"
         activeOverlay == AppOverlay.TRON_ENERGY -> "tron-energy"
         activeOverlay == AppOverlay.GLOBAL_SEARCH -> "global-search"
         activeOverlay == AppOverlay.MARKET_DETAIL -> "market-detail"
@@ -256,6 +257,7 @@ private fun AirdropHunterApp(
         else -> "tab:$tab"
     }
     val secondaryTitle = when {
+        activeOverlay == AppOverlay.SOURCES -> stringResource(R.string.sources_title)
         activeOverlay == AppOverlay.WALLET_MANAGER -> stringResource(R.string.main_overlay_wallet_manager)
         activeOverlay == AppOverlay.GLOBAL_SEARCH -> stringResource(R.string.main_overlay_global_search)
         activeOverlay == AppOverlay.MARKET_DETAIL -> stringResource(R.string.main_market_detail_title, selectedMarketSymbol)
@@ -350,6 +352,7 @@ private fun AirdropHunterApp(
                 label = "app-page-transition"
             ) { route ->
                 when {
+                    route == "sources" -> SourcesScreen(Modifier.fillMaxSize())
                     route == "tron-energy" -> TronEnergyAssistantScreen(
                         modifier = Modifier.fillMaxSize(),
                         onBack = { activeOverlay = AppOverlay.NONE },
@@ -442,6 +445,7 @@ private fun AirdropHunterApp(
                     route == "tab:0" -> tabStateHolder.SaveableStateProvider("bottom-tab-0") {
                         HomeScreen(
                             modifier = Modifier.fillMaxSize(),
+                            onOpenSources = { activeOverlay = AppOverlay.SOURCES },
                             onOpenWallet = { tab = 2 },
                             onOpenGlobalSearch = { activeOverlay = AppOverlay.GLOBAL_SEARCH },
                             onOpenMarketDetail = { symbol ->

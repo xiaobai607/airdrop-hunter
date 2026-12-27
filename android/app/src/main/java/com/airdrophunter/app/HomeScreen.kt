@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -43,6 +46,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.SubcomposeAsyncImage
+import com.airdrophunter.app.data.AirdropSite
+import com.airdrophunter.app.data.AirdropSiteStore
 import com.airdrophunter.app.data.CacheStore
 import com.airdrophunter.app.data.GlobalSyncScheduler
 import com.airdrophunter.app.data.WalletDto
@@ -62,6 +68,7 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
+    onOpenSources: () -> Unit,
     onOpenWallet: () -> Unit,
     onOpenGlobalSearch: () -> Unit,
     onOpenMarketDetail: (String) -> Unit = {},
@@ -90,6 +97,10 @@ fun HomeScreen(
     var marketSymbolDraft by remember { mutableStateOf(defaultMarketSymbols.toSet()) }
     var showMarketEditor by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
+    var showNavOverlay by remember { mutableStateOf(false) }
+    var siteSearchQuery by remember { mutableStateOf("") }
+    val navSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var sites by remember { mutableStateOf(AirdropSiteStore.defaults) }
 
     LaunchedEffect(Unit) {
         marketSymbols = runCatching { CacheStore.readMarketDashboardSymbols() }
@@ -102,6 +113,7 @@ fun HomeScreen(
         // Entering Home queues a non-blocking refresh check for community and market data.
         // The worker applies its six-hour success cadence and keeps cached/server data usable.
         GlobalSyncScheduler.enqueueDynamicCatalogWarmup(context)
+        sites = withContext(Dispatchers.IO) { AirdropSiteStore.load() }
         homeViewModel.load(isGuest)
     }
 
@@ -141,6 +153,7 @@ fun HomeScreen(
         }
         fun openDashboardCard(id: String) {
             when (id) {
+                "airdrop_navigation" -> { siteSearchQuery = ""; showNavOverlay = true }
                 "wallet_management" -> onOpenWallet()
                 "tron_energy" -> onOpenTronEnergy()
                 "accounting" -> onOpenAccounting()
@@ -184,7 +197,7 @@ fun HomeScreen(
                         "project_library" -> Icons.Default.FolderOpen
                         else -> Icons.Default.Search
                     }
-                    val featured = false
+                    val featured = card.id == "airdrop_navigation"
                     val iconBackground = if (featured) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)
                         else MaterialTheme.colorScheme.primaryContainer
                     val iconTint = if (featured) MaterialTheme.colorScheme.onPrimary
@@ -442,12 +455,170 @@ fun HomeScreen(
     }
     }
 
+    if (showNavOverlay) {
+        ModalBottomSheet(
+            onDismissRequest = {
+                showNavOverlay = false
+                siteSearchQuery = ""
+            },
+            sheetState = navSheetState,
+            shape = RoundedCornerShape(
+                topStart = AppDesignTokens.Radius.Xl.dp,
+                topEnd = AppDesignTokens.Radius.Xl.dp
+            ),
+            containerColor = MaterialTheme.colorScheme.surface,
+            scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f),
+            dragHandle = { BottomSheetDefaults.DragHandle(width = 36.dp, height = 4.dp) }
+        ) {
+            val filteredSites = remember(sites, siteSearchQuery) {
+                sites.filter {
+                    it.name.contains(siteSearchQuery, ignoreCase = true) ||
+                        it.domain.contains(siteSearchQuery, ignoreCase = true)
+                }
+            }
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 720.dp)
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Column(
+                    Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.Start,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        context.getString(R.string.home_airdrop_directory),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        context.getString(R.string.home_site_count, sites.size), 
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                AppTextField(
+                    value = siteSearchQuery,
+                    onValueChange = { siteSearchQuery = it },
+                    placeholder = context.getString(R.string.home_search_site),
+                    trailingClear = true
+                )
+                if (filteredSites.isEmpty()) {
+                    Box(
+                        Modifier.fillMaxWidth().height(120.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            if (sites.isEmpty()) context.getString(R.string.home_no_sites) else context.getString(R.string.home_no_site_match),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp),
+                        contentPadding = PaddingValues(bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(filteredSites, key = { it.id }) { site ->
+                            Column(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(AppDesignTokens.Radius.Md.dp))
+                                    .appPressFeedback(
+                                        onClick = {
+                                            scope.launch {
+                                                navSheetState.hide()
+                                                showNavOverlay = false
+                                                siteSearchQuery = ""
+                                                val updated = withContext(Dispatchers.IO) {
+                                                    AirdropSiteStore.recordClick(site)
+                                                }
+                                                sites = updated
+                                                val walletRows = withContext(Dispatchers.IO) {
+                                                    val raw = if (isGuest) CacheStore.readLocal("wallets") else CacheStore.read("wallets")
+                                                    val type = object : TypeToken<List<WalletDto>>() {}.type
+                                                    raw?.let { runCatching { Gson().fromJson<List<WalletDto>>(it, type) }.getOrNull() }.orEmpty()
+                                                }
+                                                val intent = Intent(context, BrowserActivity::class.java)
+                                                    .putExtra(BrowserActivity.EXTRA_URL, site.url)
+                                                    .putExtra(BrowserActivity.EXTRA_TITLE, site.name)
+                                                    .putExtra(BrowserActivity.EXTRA_WALLETS_JSON, Gson().toJson(walletRows))
+                                                walletRows.firstOrNull()?.let {
+                                                    intent.putExtra(BrowserActivity.EXTRA_SELECTED_WALLET_ID, it.id)
+                                                }
+                                                context.startActivity(intent)
+                                            }
+                                        },
+                                        scale = 0.94f
+                                    )
+                                     .background(MaterialTheme.colorScheme.surface)
+                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(AppDesignTokens.Radius.Md.dp))
+                                    .padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Surface(
+                                    modifier = Modifier.size(44.dp),
+                                    shape = RoundedCornerShape(AppDesignTokens.Radius.Md.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                ) {
+                                    FaviconTile(site, Modifier.fillMaxSize().padding(8.dp))
+                                }
+                                Text(
+                                    site.name,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     if (showNotifications) AlertDialog(
         onDismissRequest = { showNotifications = false }, containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(context.getString(R.string.home_notifications), color = MaterialTheme.colorScheme.onSurface) },
         text = { Text(context.getString(R.string.home_notifications_empty), color = MaterialTheme.colorScheme.onSurfaceVariant) },
         confirmButton = { AppTextButton(onClick = { showNotifications = false }) { Text(context.getString(R.string.common_close)) } }
     )
+}
+
+@Composable
+private fun FaviconTile(site: AirdropSite, modifier: Modifier = Modifier) {
+    val primaryUrl = "https://www.google.com/s2/favicons?domain=${site.domain}&sz=128"
+    val fallbackUrl = "https://icons.duckduckgo.com/ip3/${site.domain}.ico"
+    var useFallback by remember(site.id) { mutableStateOf(false) }
+    SubcomposeAsyncImage(
+        model = if (useFallback) fallbackUrl else primaryUrl,
+        contentDescription = site.name,
+        modifier = modifier.clip(RoundedCornerShape(AppDesignTokens.Radius.Sm.dp)),
+        contentScale = ContentScale.Fit,
+        loading = { FaviconLetter(site) },
+        error = {
+            if (!useFallback) {
+                LaunchedEffect(site.id) { useFallback = true }
+                FaviconLetter(site)
+            } else FaviconLetter(site)
+        }
+    )
+}
+
+@Composable
+private fun FaviconLetter(site: AirdropSite) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(AppDesignTokens.Radius.Sm.dp)),
+        contentAlignment = Alignment.Center) {
+        Text(site.name.take(1).uppercase(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable
@@ -558,6 +729,7 @@ private data class HomeDashboardCardSpec(
 
 private object HomeDashboardLayoutStore {
     private val cardSpecs = mapOf(
+        "airdrop_navigation" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 68),
         "wallet_management" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
         "tron_energy" to HomeDashboardCardSpec(widthFraction = 1f, heightDp = 68),
         "accounting" to HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104),
@@ -568,13 +740,14 @@ private object HomeDashboardLayoutStore {
         cardSpecs[id] ?: HomeDashboardCardSpec(widthFraction = 0.48f, heightDp = 104)
 
     val defaults = listOf(
+        HomeDashboardCard("airdrop_navigation"),
         HomeDashboardCard("accounting"),
         HomeDashboardCard("wallet_management"),
         HomeDashboardCard("tron_energy"),
-        HomeDashboardCard("project_library"),
     )
-    private val supported = listOf("accounting", "wallet_management", "tron_energy", "project_library")
+    private val supported = listOf("airdrop_navigation", "accounting", "wallet_management", "tron_energy", "project_library")
     fun titleRes(id: String): Int = when (id) {
+        "airdrop_navigation" -> R.string.home_card_airdrop_title
         "accounting" -> R.string.home_card_accounting_title
         "wallet_management" -> R.string.home_card_wallet_title
         "tron_energy" -> R.string.home_card_tron_title
@@ -582,6 +755,7 @@ private object HomeDashboardLayoutStore {
         else -> R.string.home_quick_actions
     }
     fun subtitleRes(id: String): Int = when (id) {
+        "airdrop_navigation" -> R.string.home_card_airdrop_subtitle
         "accounting" -> R.string.home_card_accounting_subtitle
         "wallet_management" -> R.string.home_card_wallet_subtitle
         "tron_energy" -> R.string.home_card_tron_subtitle
@@ -596,11 +770,12 @@ private object HomeDashboardLayoutStore {
         val parsed = runCatching { Gson().fromJson<List<HomeDashboardCard>>(raw, type) }.getOrNull() ?: return defaults
         val valid = parsed.filter { it.id in supported }.distinctBy { it.id }
             .map { HomeDashboardCard(it.id) }.toMutableList()
-        // v6: airdrop discovery was removed; unsupported card ids are filtered above.
+        // v6: airdrop discovery list removed; navigation card stays and leads Home.
         if (preferences.getInt("layout_version", 0) < 6) {
+            valid.removeAll { it.id == "airdrop_campaigns" }
+            if (valid.none { it.id == "airdrop_navigation" }) valid.add(0, HomeDashboardCard("airdrop_navigation"))
             preferences.edit().putInt("layout_version", 6).apply()
         }
-        // Keep the accounting shortcut visible for users upgrading from older layouts.
         if (valid.none { it.id == "accounting" }) valid.add(minOf(1, valid.size), HomeDashboardCard("accounting"))
         if (valid.isEmpty()) return defaults
         return valid

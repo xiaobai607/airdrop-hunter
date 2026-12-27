@@ -20,6 +20,11 @@ from app.services.provider_resilience import (
 
 router = APIRouter(prefix="/api/wallet-activity", tags=["wallet activity"])
 ETHERSCAN_V2 = "https://api.etherscan.io/v2/api"
+# Keyless fallback (Etherscan-compatible txlist). Verified 2026-12-27:
+# Routescan serves Ethereum and Avalanche without a key; other EVM chains
+# return "chain not supported" and stay unavailable until ETHERSCAN_API_KEY
+# (free tier) is configured on the backend.
+ROUTESCAN_CHAINS = {"ethereum", "avalanche"}
 TRONGRID = "https://api.trongrid.io"
 BLOCKSTREAM = "https://blockstream.info/api"
 SOLANA_RPC = "https://api.mainnet-beta.solana.com"
@@ -127,11 +132,22 @@ async def evm_transactions(
         if elapsed < 0.36:
             await asyncio.sleep(0.36 - elapsed)
         _ETHERSCAN_LAST_REQUEST_AT = time.monotonic()
-        response = await client.get(ETHERSCAN_V2, params={
-            "chainid": str(network["chain_id"]), "module": "account", "action": "txlist",
-            "address": address, "startblock": "0", "endblock": "99999999",
-            "page": "1", "offset": str(limit), "sort": "desc", "apikey": api_key,
-        })
+        if api_key:
+            url, params = ETHERSCAN_V2, {
+                "chainid": str(network["chain_id"]), "module": "account", "action": "txlist",
+                "address": address, "startblock": "0", "endblock": "99999999",
+                "page": "1", "offset": str(limit), "sort": "desc", "apikey": api_key,
+            }
+        elif chain in ROUTESCAN_CHAINS:
+            url = f"https://api.routescan.io/v2/network/mainnet/evm/{network['chain_id']}/etherscan/api"
+            params = {
+                "module": "account", "action": "txlist", "address": address,
+                "startblock": "0", "endblock": "99999999",
+                "page": "1", "offset": str(limit), "sort": "desc",
+            }
+        else:
+            raise HTTPException(503, f"{network['name']} 交易查询需配置 Etherscan API Key")
+        response = await client.get(url, params=params)
     response.raise_for_status()
     payload = response.json()
     if str(payload.get("status")) != "1":
@@ -483,8 +499,6 @@ async def list_multi_evm_transactions(
     if not re.fullmatch(r"0x[a-fA-F0-9]{40}", address):
         raise HTTPException(422, "无效的 EVM 地址")
     api_key = (os.getenv("ETHERSCAN_API_KEY") or "").strip()
-    if not api_key:
-        raise HTTPException(503, "EVM 交易服务尚未配置")
     timeout = httpx.Timeout(25.0, connect=8.0)
     try:
         async with httpx.AsyncClient(timeout=timeout, headers={"User-Agent": "AirdropHunter/1.0"}) as client:
@@ -497,7 +511,7 @@ async def list_multi_evm_transactions(
                 except (HTTPException, httpx.HTTPError):
                     unavailable.append(chain)
             if not checked:
-                raise HTTPException(503, "当前无法读取任何 EVM 网络，请检查 Etherscan API Key 或稍后重试")
+                raise HTTPException(503, "当前无法读取任何 EVM 网络，请稍后重试")
             price_ids = {
                 EVM_NETWORKS[chain]["price_id"]
                 for chain, rows in rows_by_network.items() if rows
@@ -551,8 +565,8 @@ async def list_wallet_transactions(
         raise HTTPException(422, "无效的 EVM 地址")
 
     api_key = (os.getenv("ETHERSCAN_API_KEY") or "").strip()
-    if chain in EVM_NETWORKS and not api_key:
-        raise HTTPException(503, "EVM 交易服务尚未配置")
+    if chain in EVM_NETWORKS and not api_key and chain not in ROUTESCAN_CHAINS:
+        raise HTTPException(503, "该链交易查询需配置 Etherscan API Key")
     timeout = httpx.Timeout(25.0, connect=8.0)
     try:
         async with httpx.AsyncClient(timeout=timeout, headers={"User-Agent": "AirdropHunter/1.0"}) as client:

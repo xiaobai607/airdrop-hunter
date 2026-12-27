@@ -95,6 +95,9 @@ shot "01-home-early"
 sleep 75
 shot "02-home"
 
+tap_tab "空投导航" -1; sleep 15; shot "02b-sources"
+adb shell input keyevent 4; sleep 3
+
 tap_tab "社区" 1; sleep 30; shot "03-community-square"
 adb shell input swipe 540 1800 540 700 400; sleep 3; shot "04-community-scrolled"
 adb shell input swipe 540 700 540 1800 400; sleep 2
