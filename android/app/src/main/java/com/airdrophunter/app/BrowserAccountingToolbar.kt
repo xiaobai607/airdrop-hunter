@@ -1412,12 +1412,12 @@ fun AccountingCenterScreen(
                     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Box(
-                                Modifier.size(64.dp).background(MaterialTheme.colorScheme.primaryContainer,
+                                Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceVariant,
                                     androidx.compose.foundation.shape.CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Outlined.ReceiptLong, contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                             }
                             Text(stringResource(R.string.acct_no_confirmed), color = MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
