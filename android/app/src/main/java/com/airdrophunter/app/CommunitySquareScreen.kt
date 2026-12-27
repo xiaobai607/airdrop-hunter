@@ -13,12 +13,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.runtime.*
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
@@ -243,10 +242,10 @@ fun CommunitySquareScreen(
                         modifier = Modifier.weight(1f).semantics { heading() },
                         color = MaterialTheme.colorScheme.onSurface,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.SemiBold
                     )
                     AppIconButton(
-                        icon = Icons.Default.Add,
+                        icon = Icons.Outlined.Add,
                         contentDescription = context.getString(R.string.community_submit_project),
                         onClick = { showSubmissionDialog = true }
                     )
@@ -286,7 +285,7 @@ fun CommunitySquareScreen(
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(context.getString(R.string.community_rankings), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(context.getString(R.string.community_rankings), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CommunityRanking.values().forEach { option ->
                         AppChip(
@@ -344,7 +343,7 @@ fun CommunitySquareScreen(
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(shape = RoundedCornerShape(AppDesignTokens.Radius.Md.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(40.dp)) {
-                            Box(contentAlignment = Alignment.Center) { Text(project.logo, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+                            Box(contentAlignment = Alignment.Center) { Text(project.logo, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 18.sp) }
                         }
                         Spacer(Modifier.width(11.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -352,7 +351,7 @@ fun CommunitySquareScreen(
                                 project.name,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -377,7 +376,7 @@ fun CommunitySquareScreen(
                             }
                         }
                         AppIconButton(
-                            icon = if (project.id in joinedOfficialIds) Icons.Default.Check else Icons.Default.Add,
+                            icon = if (project.id in joinedOfficialIds) Icons.Outlined.Check else Icons.Outlined.Add,
                             contentDescription = if (project.id in joinedOfficialIds) context.getString(R.string.community_added_to_library) else context.getString(R.string.community_add_to_library),
                             enabled = project.id in joinedOfficialIds || project.id !in addingProjectIds,
                             onClick = {
@@ -396,7 +395,7 @@ fun CommunitySquareScreen(
                             }
                         )
                         AppIconButton(
-                            icon = if (project.id in favoriteIds) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                            icon = if (project.id in favoriteIds) Icons.Outlined.FavoriteBorder else Icons.Outlined.FavoriteBorder,
                             contentDescription = if (project.id in favoriteIds) context.getString(R.string.community_remove_favorite) else context.getString(R.string.community_add_favorite),
                             onClick = {
                                 scope.launch {
