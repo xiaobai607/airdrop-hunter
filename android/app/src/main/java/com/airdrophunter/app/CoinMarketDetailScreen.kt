@@ -90,7 +90,7 @@ fun CoinMarketDetailScreen(symbol: String, modifier: Modifier = Modifier) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
             }
             error != null && detail == null -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(context.getString(R.string.market_unavailable), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                Text(context.getString(R.string.market_unavailable), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                 Text(error.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 AppButton(context.getString(R.string.common_retry), onClick = { scope.launch { refresh(manual = true) } })
             }
@@ -109,7 +109,7 @@ fun CoinMarketDetailScreen(symbol: String, modifier: Modifier = Modifier) {
                             "$ " + priceFormat.format(value.lastPrice),
                             color = MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 2,
                             softWrap = true,
                             overflow = TextOverflow.Ellipsis
