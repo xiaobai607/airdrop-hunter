@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +52,7 @@ fun AppTextField(
 ) {
     var focused by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val borderColor = when {
         isError -> colors.error
         focused -> colors.primary
@@ -64,29 +64,17 @@ fun AppTextField(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = heightDp.dp)
-            .then(
-                if (focused && !isError) Modifier.shadow(
-                    elevation = 2.dp,
-                    shape = shape,
-                    clip = false,
-                    ambientColor = colors.primary.copy(alpha = 0.12f),
-                    spotColor = colors.primary.copy(alpha = 0.12f)
-                ) else Modifier
-            )
+
             .background(
                 when {
                     !enabled -> colors.surfaceVariant.copy(alpha = 0.4f)
                     isError -> colors.errorContainer
-                    else -> colors.surface
+                    else -> colors.surfaceVariant
                 },
                 shape
             )
             .then(
-                if (borderColor != Color.Transparent) Modifier.border(
-                    if (focused || isError) 1.5.dp else 1.dp,
-                    borderColor,
-                    shape
-                ) else Modifier
+                if (focused || isError) Modifier.border(1.dp, borderColor, shape) else Modifier
             )
             .onFocusChanged { focused = it.isFocused }
             .padding(horizontal = 16.dp, vertical = if (singleLine) 0.dp else 4.dp),
@@ -105,7 +93,7 @@ fun AppTextField(
                     trailingContent != null -> trailingContent()
                     trailingClear && value.isNotEmpty() && enabled -> {
                         AppIconButton(
-                            icon = Icons.Default.Close,
+                            icon = Icons.Outlined.Close,
                             contentDescription = stringResource(R.string.common_clear_input),
                             onClick = { onValueChange("") }
                         )
