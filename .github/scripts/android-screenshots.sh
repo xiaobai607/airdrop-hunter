@@ -103,10 +103,12 @@ tap_tab "账单" 3; sleep 12; shot "04-bills"
 tap_tab "首页" 0; sleep 8
 tap_tab "社区" -1; sleep 30; shot "05-community"
 adb shell input swipe 540 1800 540 700 400; sleep 3; shot "05b-community-scrolled"
-adb shell input keyevent 4; sleep 3
+adb shell input keyevent 4; sleep 6
+tap_tab "profile-avatar" -1; sleep 6
 tap_tab "profile-avatar" -1; sleep 12; shot "06-profile"
 adb shell input swipe 540 1800 540 700 400; sleep 3; shot "06b-profile-scrolled"
-adb shell input keyevent 4; sleep 3
+adb shell input keyevent 4; sleep 6
+tap_tab "首页" 0; sleep 6
 adb shell input swipe 540 1800 540 700 400; sleep 3; shot "07-home-scrolled"
 
 log "pid: $(adb shell pidof "$PKG" || echo 'NOT RUNNING')"
