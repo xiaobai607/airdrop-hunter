@@ -12,9 +12,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,7 +45,7 @@ fun WalletDetailScreen(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppIconButton(Icons.Default.ArrowBack, context.getString(R.string.browser_back), onBack)
+            AppIconButton(Icons.Outlined.ArrowBack, context.getString(R.string.browser_back), onBack)
             Column(Modifier.weight(1f)) {
                 Text(
                     wallet.wallet_name.ifBlank { context.getString(R.string.wallet_detail_title) },
@@ -58,7 +58,7 @@ fun WalletDetailScreen(
                     style = MaterialTheme.typography.labelSmall
                 )
             }
-            AppIconButton(Icons.Default.ContentCopy, context.getString(R.string.wallet_copy_address), haptic = AppHaptic.MEDIUM, onClick = {
+            AppIconButton(Icons.Outlined.ContentCopy, context.getString(R.string.wallet_copy_address), haptic = AppHaptic.MEDIUM, onClick = {
                 clipboard.setText(AnnotatedString(wallet.address))
                 android.widget.Toast.makeText(context, context.getString(R.string.wallet_address_copied), android.widget.Toast.LENGTH_SHORT).show()
             })
@@ -130,7 +130,7 @@ private fun WalletActivityPanel(
                 Text(context.getString(R.string.wallet_onchain_activity), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                 Text(context.getString(R.string.wallet_readonly_notice), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
             }
-            AppIconButton(Icons.Default.Refresh, context.getString(R.string.wallet_refresh_activity), onClick = { if (!isLoading) refreshNonce++ }, enabled = !isLoading)
+            AppIconButton(Icons.Outlined.Refresh, context.getString(R.string.wallet_refresh_activity), onClick = { if (!isLoading) refreshNonce++ }, enabled = !isLoading)
         }
         if (networksUnavailable.isNotEmpty()) {
             Text(
@@ -214,7 +214,7 @@ private fun WalletActivityPanel(
                                 Text(
                                     tx.chain.uppercase(Locale.US),
                                     color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
