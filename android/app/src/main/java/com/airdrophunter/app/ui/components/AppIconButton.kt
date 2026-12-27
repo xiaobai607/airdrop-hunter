@@ -25,11 +25,9 @@ fun AppIconButton(
     haptic: AppHaptic = AppHaptic.LIGHT
 ) {
     Box(
-        modifier = modifier.size(40.dp)
-            .background(MaterialTheme.colorScheme.surface,
-                RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant,
-                RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
+        modifier = modifier.size(36.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant,
+                RoundedCornerShape(AppDesignTokens.Radius.Md.dp))
             .appPressFeedback(
                 onClick = onClick,
                 scale = AppDesignTokens.Motion.PressButtonScale,
@@ -42,9 +40,9 @@ fun AppIconButton(
         Icon(
             icon,
             contentDescription = contentDescription,
-            tint = if (enabled) MaterialTheme.colorScheme.onSurface
+            tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant
                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-            modifier = Modifier.size(21.dp)
+            modifier = Modifier.size(20.dp)
         )
     }
 }
