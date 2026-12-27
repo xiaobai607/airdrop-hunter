@@ -56,12 +56,12 @@ fun AuthScreen(onGuestMode: () -> Unit) {
                 .padding(horizontal = 24.dp, vertical = 36.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text(stringResource(R.string.auth_brand), color = AppColors.Primary, fontWeight = FontWeight.Bold,
+            Text(stringResource(R.string.auth_brand), color = AppColors.Primary, fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.auth_welcome),
                 style = MaterialTheme.typography.headlineLarge, color = AppColors.TextPrimary,
-                fontWeight = FontWeight.Bold)
+                fontWeight = FontWeight.SemiBold)
             Text(stringResource(R.string.auth_subtitle),
                 Modifier.padding(top = 8.dp, bottom = 24.dp), color = AppColors.TextSecondary)
             Card(
@@ -145,7 +145,7 @@ fun AuthScreen(onGuestMode: () -> Unit) {
                         )
                     ) {
                         Text(if (loading) stringResource(R.string.auth_loading) else stringResource(R.string.auth_login_button),
-                            fontWeight = FontWeight.Bold)
+                            fontWeight = FontWeight.SemiBold)
                     }
                     Text(
                         stringResource(R.string.auth_register_pending),
