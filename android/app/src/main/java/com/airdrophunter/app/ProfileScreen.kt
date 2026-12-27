@@ -42,6 +42,10 @@ import com.airdrophunter.app.ui.components.AppIconButton
 import com.airdrophunter.app.ui.theme.AppDesignTokens
 import com.airdrophunter.app.ui.components.appPressFeedback
 import com.airdrophunter.app.ui.components.AppTextField
+import com.airdrophunter.app.ui.components.Hairline
+import com.airdrophunter.app.ui.components.OverviewBand
+import com.airdrophunter.app.ui.components.SectionHeader
+import androidx.compose.ui.unit.sp
 import java.util.Locale
 
 @Composable
@@ -115,25 +119,15 @@ fun ProfileScreen(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.profile_heading), modifier = Modifier.weight(1f).semantics { heading() },
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.SemiBold)
-            AppIconButton(
-                icon = Icons.Outlined.Settings,
-                contentDescription = context.getString(R.string.profile_settings),
-                onClick = { activeProfileDestination = ProfileDestination.SETTINGS }
-            )
-        }
         Row(
             Modifier.fillMaxWidth().padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.size(48.dp)) {
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.size(40.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(if (isGuest) "G" else "U", color = MaterialTheme.colorScheme.onPrimaryContainer,
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -158,95 +152,61 @@ fun ProfileScreen(
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.profile_overview), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 4.dp))
-        Card(
-            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), elevation = CardDefaults.cardElevation(0.dp)
-        ) {
-            Column {
-                val hasLedgerEntries = stats.total_interactions > 0 || stats.ledger_project_count > 0
-                val hasWinRateSample = stats.evaluated_projects > 0
-                Row(Modifier.fillMaxWidth().heightIn(min = 58.dp)) {
-                    StatCell(stringResource(R.string.profile_tracked_projects), stats.tracked_projects.toString(), Modifier.weight(1f))
-                    Box(Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
-                    StatCell(
-                        if (!hasWinRateSample) stringResource(R.string.profile_win_rate_sample) else if (stats.usd_profit_complete) stringResource(R.string.profile_win_rate) else stringResource(R.string.profile_estimated_win_rate),
-                        if (hasWinRateSample) String.format(Locale.US, "%.1f%%", stats.win_rate) else stringResource(R.string.profile_no_sample),
-                        Modifier.weight(1f)
-                    )
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-                    StatCell(
-                        stringResource(R.string.profile_total_gas),
-                        if (hasLedgerEntries) String.format(Locale.US, "%.2f", stats.ledger_total_gas_cost) else stringResource(R.string.profile_no_ledger),
-                        Modifier.weight(1f), if (hasLedgerEntries) "USD" else ""
-                    )
-                    Box(Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
-                    StatCell(
-                        stringResource(R.string.profile_actual_income),
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(title = stringResource(R.string.profile_overview))
+            val hasLedgerEntries = stats.total_interactions > 0 || stats.ledger_project_count > 0
+            OverviewBand(
+                columns = listOf(
+                    stringResource(R.string.profile_tracked_projects) to stats.tracked_projects.toString(),
+                    stringResource(R.string.profile_total_gas) to
+                        if (hasLedgerEntries) "$" + String.format(Locale.US, "%.2f", stats.ledger_total_gas_cost)
+                        else stringResource(R.string.common_none_short),
+                    stringResource(R.string.profile_actual_income) to
                         when {
-                            !hasLedgerEntries -> stringResource(R.string.profile_no_ledger)
-                            stats.usd_profit_complete -> String.format(Locale.US, "%.2f", stats.ledger_total_actual_reward)
+                            !hasLedgerEntries -> stringResource(R.string.common_none_short)
+                            stats.usd_profit_complete -> "$" + String.format(Locale.US, "%.2f", stats.ledger_total_actual_reward)
                             else -> stringResource(R.string.profile_estimate_incomplete)
-                        },
-                        Modifier.weight(1f), if (hasLedgerEntries && stats.usd_profit_complete) "USD" else ""
-                    )
-                }
-                val netProfitLabel = when {
-                    !hasLedgerEntries -> stringResource(R.string.profile_no_ledger)
-                    stats.usd_profit_complete -> String.format(Locale.US, "%.2f", stats.ledger_net_profit) + " USD"
-                    else -> stringResource(R.string.profile_estimate_incomplete)
-                }
-                Text(
-                    stringResource(R.string.profile_summary, stats.ledger_project_count, netProfitLabel, stats.completed_projects, stats.ledger_interaction_days),
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                    style = MaterialTheme.typography.labelSmall
+                        }
                 )
+            )
+            val netProfitLabel = when {
+                !hasLedgerEntries -> stringResource(R.string.profile_no_ledger)
+                stats.usd_profit_complete -> String.format(Locale.US, "%.2f", stats.ledger_net_profit) + " USD"
+                else -> stringResource(R.string.profile_estimate_incomplete)
             }
-        }
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            elevation = CardDefaults.cardElevation(0.dp)
-        ) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.profile_data_transfer), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                AppButton(
-                    text = if (backupBusy) stringResource(R.string.profile_processing) else stringResource(R.string.profile_backup),
-                    onClick = { showBackupPasswordDialog = true },
-                    enabled = !backupBusy,
-                    loading = backupBusy
-                )
-                AppButton(
-                    text = stringResource(R.string.profile_import),
-                    onClick = { openBackupLauncher.launch(arrayOf("*/*")) },
-                    enabled = !backupBusy,
-                    style = AppButtonStyle.SECONDARY
-                )
-                Text(
-                    stringResource(R.string.profile_backup_help),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
-
-        if (isGuest) {
             Text(
-                stringResource(R.string.profile_guest_backup_notice),
+                stringResource(R.string.profile_summary, stats.ledger_project_count, netProfitLabel, stats.completed_projects, stats.ledger_interaction_days),
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                style = MaterialTheme.typography.bodySmall
+                fontSize = 11.sp
+            )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(title = stringResource(R.string.profile_data_transfer))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AppButton(
+                    text = if (backupBusy) stringResource(R.string.profile_processing) else stringResource(R.string.profile_backup_short),
+                    onClick = { showBackupPasswordDialog = true },
+                    modifier = Modifier.weight(1f),
+                    enabled = !backupBusy,
+                    loading = backupBusy,
+                    heightDp = 42,
+                    fontSizeSp = 13
+                )
+                AppButton(
+                    text = stringResource(R.string.profile_import_short),
+                    onClick = { openBackupLauncher.launch(arrayOf("*/*")) },
+                    modifier = Modifier.weight(1f),
+                    enabled = !backupBusy,
+                    style = AppButtonStyle.SECONDARY,
+                    heightDp = 42,
+                    fontSizeSp = 13
+                )
+            }
+            Text(
+                stringResource(R.string.profile_backup_help),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                fontSize = 11.sp
             )
         }
 
@@ -255,29 +215,18 @@ fun ProfileScreen(
                 style = MaterialTheme.typography.bodySmall)
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.profile_settings_management), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 4.dp))
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                elevation = CardDefaults.cardElevation(0.dp)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    SettingRow(stringResource(R.string.profile_settings), Icons.Outlined.Settings) { activeProfileDestination = ProfileDestination.SETTINGS }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingRow(stringResource(R.string.profile_security), Icons.Outlined.Security) { activeProfileDestination = ProfileDestination.SECURITY }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingRow(stringResource(R.string.profile_notifications), Icons.Outlined.Notifications) { activeProfileDestination = ProfileDestination.NOTIFICATIONS }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingRow(stringResource(R.string.profile_wallets), Icons.Outlined.Wallet, onManageWallets)
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingRow(stringResource(R.string.profile_about), Icons.Outlined.Info) { showAboutDialog = true }
-                }
-            }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SectionHeader(title = stringResource(R.string.profile_settings_management))
+            SettingRow(stringResource(R.string.profile_settings), Icons.Outlined.Settings) { activeProfileDestination = ProfileDestination.SETTINGS }
+            Hairline()
+            SettingRow(stringResource(R.string.profile_security), Icons.Outlined.Security) { activeProfileDestination = ProfileDestination.SECURITY }
+            Hairline()
+            SettingRow(stringResource(R.string.profile_notifications), Icons.Outlined.Notifications) { activeProfileDestination = ProfileDestination.NOTIFICATIONS }
+            Hairline()
+            SettingRow(stringResource(R.string.profile_wallets), Icons.Outlined.Wallet, onManageWallets)
+            Hairline()
+            SettingRow(stringResource(R.string.profile_about), Icons.Outlined.Info) { showAboutDialog = true }
+            Hairline()
         }
         if (showAboutDialog) {
             AlertDialog(
@@ -456,17 +405,13 @@ private fun SettingRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit
 ) {
-    Row(Modifier.fillMaxWidth().height(52.dp)
+    Row(Modifier.fillMaxWidth().height(50.dp)
         .appPressFeedback(onClick = onClick, scale = 1f),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(
-            Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(9.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
-        }
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
         Text(title, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.bodyMedium)
-        Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f))
+            fontSize = 13.sp)
+        Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.size(18.dp))
     }
 }
