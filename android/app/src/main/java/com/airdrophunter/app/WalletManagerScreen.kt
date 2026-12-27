@@ -56,6 +56,11 @@ import com.airdrophunter.app.ui.components.AppButton
 import com.airdrophunter.app.ui.components.StaggeredListItem
 import com.airdrophunter.app.ui.components.AppIconButton
 import com.airdrophunter.app.ui.components.AppTextButton
+import com.airdrophunter.app.ui.components.EmptyRow
+import com.airdrophunter.app.ui.components.Hairline
+import com.airdrophunter.app.ui.components.NavRow
+import com.airdrophunter.app.ui.components.OverviewBand
+import androidx.compose.ui.unit.sp
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CancellationException
@@ -254,71 +259,55 @@ fun WalletManagerScreen(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                Text(
-                    context.getString(R.string.wallet_manager_title),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.displayLarge,
-                    fontWeight = FontWeight.SemiBold
+            OverviewBand(
+                columns = listOf(
+                    context.getString(R.string.home_overview_wallets) to state.wallets.size.toString(),
+                    context.getString(R.string.assets_connect) to
+                        if (connectedAccounts.isNotEmpty()) context.getString(R.string.assets_connected)
+                        else context.getString(R.string.common_none_short),
+                    context.getString(R.string.assets_chains) to state.wallets.map { it.ecosystem }.distinct().size.toString()
                 )
-                Text(
-                    context.getString(R.string.wallet_subtitle),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            AppButton(
-                text = context.getString(R.string.wallet_add),
-                onClick = {
-                    address = ""
-                    selectedEcosystem = WalletEcosystem.EVM
-                    walletName = ""
-                    walletTags = ""
-                    walletNotes = ""
-                    showAddDialog = true
-                },
-                modifier = Modifier.width(116.dp),
-                style = AppButtonStyle.SECONDARY,
-                enabled = !state.isSaving,
-                fullWidth = false,
-                heightDp = 42,
-                leadingIcon = Icons.Outlined.Add,
-                fontSizeSp = 14
             )
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
-                .clickable { onOpenProjectLibrary() },
-            shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            elevation = CardDefaults.cardElevation(0.dp)
-        ) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Box(
-                    Modifier.size(34.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(9.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Outlined.FolderOpen, contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(19.dp))
-                }
-                Text(context.getString(R.string.wallet_project_library),
-                    Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Icon(Icons.Outlined.ChevronRight, contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AppButton(
+                    text = context.getString(R.string.wallet_add),
+                    onClick = {
+                        address = ""
+                        selectedEcosystem = WalletEcosystem.EVM
+                        walletName = ""
+                        walletTags = ""
+                        walletNotes = ""
+                        showAddDialog = true
+                    },
+                    modifier = Modifier.weight(1f),
+                    enabled = !state.isSaving,
+                    heightDp = 42,
+                    leadingIcon = Icons.Outlined.Add,
+                    fontSizeSp = 13
+                )
+                AppButton(
+                    text = context.getString(R.string.assets_connect),
+                    onClick = {
+                        if (walletConnectReady) walletNavController.openAppKit()
+                        else WalletConnectInitializer.ensureInitialized(application)
+                    },
+                    modifier = Modifier.weight(1f),
+                    style = AppButtonStyle.SECONDARY,
+                    enabled = walletConnectReady || walletConnectError != null,
+                    heightDp = 42,
+                    fontSizeSp = 13
+                )
             }
+            NavRow(
+                icon = Icons.Outlined.FolderOpen,
+                label = context.getString(R.string.wallet_project_library),
+                onClick = onOpenProjectLibrary
+            )
+            Hairline()
         }
 
         if (connectedAccounts.isNotEmpty()) {
@@ -328,7 +317,6 @@ fun WalletManagerScreen(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(context.getString(R.string.wallet_connected), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-                    Text(context.getString(R.string.wallet_connected_readonly), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 }
                 AppTextButton(onClick = {
                     AppKit.disconnect(
@@ -378,90 +366,56 @@ fun WalletManagerScreen(
                 }
             }
             state.wallets.isEmpty() -> {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
-                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(AppDesignTokens.Radius.Lg.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant,
-                            RoundedCornerShape(AppDesignTokens.Radius.Lg.dp))
-                        .padding(horizontal = 20.dp, vertical = 20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Top
-                ) {
-                    Surface(
-                        modifier = Modifier.size(48.dp),
-                        shape = androidx.compose.foundation.shape.CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceVariant
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                    EmptyRow(
+                        icon = Icons.Outlined.AccountBalanceWallet,
+                        text = context.getString(R.string.wallet_empty_help),
+                        actionLabel = context.getString(R.string.wallet_add),
+                        onAction = {
+                            address = ""
+                            selectedEcosystem = WalletEcosystem.EVM
+                            walletName = ""
+                            walletTags = ""
+                            walletNotes = ""
+                            showAddDialog = true
                         }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    Text(context.getString(R.string.wallet_empty), color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        context.getString(R.string.wallet_empty_help),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
-                    Spacer(Modifier.height(18.dp))
-                    AppButton(context.getString(R.string.wallet_add), onClick = {
-                        address = ""
-                        selectedEcosystem = WalletEcosystem.EVM
-                        walletName = ""
-                        walletTags = ""
-                        walletNotes = ""
-                        showAddDialog = true
-                    }, modifier = Modifier.widthIn(min = 180.dp, max = 200.dp))
+                    Hairline()
                 }
             }
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
                 ) {
                     itemsIndexed(state.wallets, key = { _, wallet -> wallet.id }) { index, wallet ->
                         StaggeredListItem(wallet.id, index) {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .appPressFeedback(onClick = { selectedWallet = wallet }, scale = 0.96f),
-                            shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                        ) {
+                        Column {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp).heightIn(min = 72.dp),
+                                modifier = Modifier.fillMaxWidth()
+                                    .appPressFeedback(onClick = { selectedWallet = wallet }, scale = 1f)
+                                    .padding(vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                DynamicChainIcon(wallet.ecosystem, Modifier.size(40.dp))
+                                DynamicChainIcon(wallet.ecosystem, Modifier.size(36.dp))
                                 Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
                                         wallet.wallet_name.ifBlank { context.getString(R.string.wallet_default_name) },
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1
                                     )
                                     Text(
-                                        shortAddress(wallet.address),
+                                        shortAddress(wallet.address) + " · " + WalletEcosystem.label(wallet.ecosystem),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodySmall
-                                    )
-                                    Text(
-                                        WalletEcosystem.label(wallet.ecosystem),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                                        style = MaterialTheme.typography.labelSmall
+                                        fontSize = 12.sp,
+                                        maxLines = 1
                                     )
                                     if (wallet.tags.orEmpty().isNotEmpty()) {
                                         Text(wallet.tags.orEmpty().joinToString(" · "), color = MaterialTheme.colorScheme.primary,
-                                            style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                                            fontSize = 11.sp, maxLines = 1)
                                     }
                                 }
                                 AppIconButton(
@@ -483,6 +437,7 @@ fun WalletManagerScreen(
                                     haptic = AppHaptic.WARNING
                                 )
                             }
+                            if (index != state.wallets.lastIndex) Hairline()
                         }
                         }
                     }
