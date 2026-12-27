@@ -1,70 +1,31 @@
 package com.airdrophunter.app.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val T = AppDesignTokens.Light
 private val D = AppDesignTokens.Dark
 
-private val AirdropLightColorScheme = lightColorScheme(
-    primary = T.Brand,
-    onPrimary = Color.White,
-    primaryContainer = T.BrandSoft,
-    onPrimaryContainer = T.BrandPressed,
-    secondary = T.Success,
-    onSecondary = Color.White,
-    secondaryContainer = T.Group,
-    onSecondaryContainer = T.Ink1,
-    tertiary = T.BrandPressed,
-    onTertiary = Color.White,
-    tertiaryContainer = T.WarningSoft,
-    onTertiaryContainer = T.Warning,
-    error = T.Danger,
-    onError = Color.White,
-    errorContainer = T.DangerSoft,
-    onErrorContainer = T.Danger,
-    background = T.Background,
-    onBackground = T.Ink1,
-    surface = T.Surface,
-    onSurface = T.Ink1,
-    surfaceVariant = T.Group,
-    onSurfaceVariant = T.Ink2,
-    surfaceContainerLowest = T.Surface,
-    surfaceContainerLow = T.Surface,
-    surfaceContainer = T.Group,
-    surfaceContainerHigh = T.Group,
-    surfaceContainerHighest = T.Group,
-    inverseSurface = T.Ink1,
-    inverseOnSurface = Color.White,
-    inversePrimary = T.BrandSoft,
-    outline = T.Stroke,
-    outlineVariant = T.Line,
-    scrim = T.Scrim
-)
-
-private val AirdropDarkColorScheme = darkColorScheme(
+private val DropPilotColorScheme = darkColorScheme(
     primary = D.Brand,
-    onPrimary = Color(0xFF04211B),
+    onPrimary = Color(0xFF06231B),
     primaryContainer = D.BrandSoft,
     onPrimaryContainer = D.Brand,
     secondary = D.Success,
-    onSecondary = Color(0xFF04211B),
+    onSecondary = Color(0xFF06231B),
     secondaryContainer = D.Group,
     onSecondaryContainer = D.Ink1,
-    tertiary = D.Brand,
-    onTertiary = Color(0xFF04211B),
+    tertiary = D.Warning,
+    onTertiary = Color(0xFF2E2708),
     tertiaryContainer = D.WarningSoft,
     onTertiaryContainer = D.Warning,
     error = D.Danger,
-    onError = Color(0xFF3D080B),
+    onError = Color(0xFF2B0A10),
     errorContainer = D.DangerSoft,
     onErrorContainer = D.Danger,
     background = D.Background,
@@ -74,47 +35,47 @@ private val AirdropDarkColorScheme = darkColorScheme(
     surfaceVariant = D.Group,
     onSurfaceVariant = D.Ink2,
     surfaceContainerLowest = D.Background,
-    surfaceContainerLow = D.Surface,
-    surfaceContainer = D.Group,
-    surfaceContainerHigh = D.Group,
+    surfaceContainerLow = Color(0xFF11161B),
+    surfaceContainer = D.Surface,
+    surfaceContainerHigh = D.SurfaceHigh,
     surfaceContainerHighest = D.Group,
     inverseSurface = D.Ink1,
     inverseOnSurface = D.Background,
     inversePrimary = D.BrandPressed,
-    outline = D.Stroke,
+    outline = Color(0xFF2A333C),
     outlineVariant = D.Line,
     scrim = D.Scrim
 )
 
 /**
- * Explicitly define every Material 3 typography slot used by Compose.
- * Leaving a slot unset silently falls back to Material defaults (for example 45sp
- * display text), which breaks the compact 34/28/22/20/17/15/14/13/12/11sp scale.
+ * One type scale for the whole app: page 22 SemiBold, section 15 SemiBold,
+ * card title 15 Medium, body 14/13, caption 12, label 11.
+ * Weights are limited to Normal / Medium / SemiBold.
  */
-private val AirdropTypography = Typography(
-    displayLarge = TextStyle(fontSize = 27.sp, lineHeight = 33.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
-    displayMedium = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
-    displaySmall = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
-    headlineLarge = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
-    headlineMedium = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
-    headlineSmall = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
-    titleLarge = TextStyle(fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
-    titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
-    titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
-    bodyLarge = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Normal, fontFeatureSettings = "tnum"),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal, fontFeatureSettings = "tnum"),
+private val DropPilotTypography = Typography(
+    displayLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+    displayMedium = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+    displaySmall = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+    headlineLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+    headlineMedium = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+    headlineSmall = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+    titleLarge = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+    titleMedium = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
+    titleSmall = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
+    bodyLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal, fontFeatureSettings = "tnum"),
+    bodyMedium = TextStyle(fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Normal, fontFeatureSettings = "tnum"),
     bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Normal, fontFeatureSettings = "tnum"),
-    labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+    labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
     labelMedium = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
     labelSmall = TextStyle(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Normal, fontFeatureSettings = "tnum")
 )
 
+/** Forced dark brand theme: the app never falls back to a light surface. */
 @Composable
 fun AirdropHunterTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
     MaterialTheme(
-        colorScheme = if (dark) AirdropDarkColorScheme else AirdropLightColorScheme,
-        typography = AirdropTypography,
+        colorScheme = DropPilotColorScheme,
+        typography = DropPilotTypography,
         content = content
     )
 }
