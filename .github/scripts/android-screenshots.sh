@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Install DropPilot on the CI emulator, walk the five bottom tabs and
+# Install DropPilot on the CI emulator, walk the four bottom tabs
+# (Home / Explore / Assets / Bills), Community from the Home tool row and
+# Profile from the top-bar avatar, and
 # capture a screenshot + UI hierarchy dump for each. Layout review only;
 # this script never fails the job just because a tap missed, it records
 # what happened in screenshots/summary.txt instead.
@@ -55,7 +57,7 @@ PY
     size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)
     w=${size%x*}; h=${size#*x}
     density=$(adb shell wm density | grep -o '[0-9]*' | tail -1)
-    x=$(( w * (2 * slot + 1) / 10 ))
+    x=$(( w * (2 * slot + 1) / 8 ))
     y=$(( h - 76 * density / 160 ))
     log "tap tab '$label' via fallback slot $slot at $x $y (screen $size density $density)"
     adb shell input tap "$x" "$y"
@@ -95,19 +97,17 @@ shot "01-home-early"
 sleep 75
 shot "02-home"
 
-tap_tab "空投导航" -1; sleep 15; shot "02b-sources"
-adb shell input keyevent 4; sleep 3
-
-tap_tab "社区" 1; sleep 30; shot "03-community-square"
-adb shell input swipe 540 1800 540 700 400; sleep 3; shot "04-community-scrolled"
-adb shell input swipe 540 700 540 1800 400; sleep 2
-
-tap_tab "钱包" 2; sleep 12; shot "05-wallet"
-tap_tab "记账中心" 3; sleep 12; shot "06-accounting"
-tap_tab "我的" 4; sleep 12; shot "07-profile"
-adb shell input swipe 540 1800 540 700 400; sleep 3; shot "07b-profile-scrolled"
+tap_tab "导航" 1; sleep 12; shot "02-nav"
+tap_tab "资产" 2; sleep 12; shot "03-assets"
+tap_tab "账单" 3; sleep 12; shot "04-bills"
 tap_tab "首页" 0; sleep 8
-adb shell input swipe 540 1800 540 700 400; sleep 3; shot "08-home-scrolled"
+tap_tab "社区" -1; sleep 30; shot "05-community"
+adb shell input swipe 540 1800 540 700 400; sleep 3; shot "05b-community-scrolled"
+adb shell input keyevent 4; sleep 3
+tap_tab "profile-avatar" -1; sleep 12; shot "06-profile"
+adb shell input swipe 540 1800 540 700 400; sleep 3; shot "06b-profile-scrolled"
+adb shell input keyevent 4; sleep 3
+adb shell input swipe 540 1800 540 700 400; sleep 3; shot "07-home-scrolled"
 
 log "pid: $(adb shell pidof "$PKG" || echo 'NOT RUNNING')"
 adb shell dumpsys window windows 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' > "$OUT/focus.txt" || true
