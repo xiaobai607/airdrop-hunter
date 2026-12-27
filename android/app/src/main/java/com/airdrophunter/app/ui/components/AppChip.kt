@@ -59,7 +59,7 @@ fun AppChip(
                     selected -> colors.onPrimary
                     else -> colors.onSurfaceVariant
                 },
-                fontSize = 13.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1
             )
