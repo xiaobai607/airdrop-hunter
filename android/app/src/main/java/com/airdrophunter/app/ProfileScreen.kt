@@ -17,12 +17,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.NotificationsNone
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Wallet
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Wallet
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -120,9 +120,9 @@ fun ProfileScreen(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.profile_heading), modifier = Modifier.weight(1f).semantics { heading() },
                 color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.SemiBold)
             AppIconButton(
-                icon = Icons.Default.Settings,
+                icon = Icons.Outlined.Settings,
                 contentDescription = context.getString(R.string.profile_settings),
                 onClick = { activeProfileDestination = ProfileDestination.SETTINGS }
             )
@@ -132,17 +132,17 @@ fun ProfileScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer,
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = Modifier.size(48.dp)) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(if (isGuest) "G" else "U", color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(if (isGuest) stringResource(R.string.profile_guest) else (state.profile?.username ?: stringResource(R.string.profile_account_center)),
                     color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold, maxLines = 1,
+                    fontWeight = FontWeight.SemiBold, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text(
                     when {
@@ -267,15 +267,15 @@ fun ProfileScreen(
                 elevation = CardDefaults.cardElevation(0.dp)
             ) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    SettingRow(stringResource(R.string.profile_settings), Icons.Default.Settings) { activeProfileDestination = ProfileDestination.SETTINGS }
+                    SettingRow(stringResource(R.string.profile_settings), Icons.Outlined.Settings) { activeProfileDestination = ProfileDestination.SETTINGS }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingRow(stringResource(R.string.profile_security), Icons.Default.Security) { activeProfileDestination = ProfileDestination.SECURITY }
+                    SettingRow(stringResource(R.string.profile_security), Icons.Outlined.Security) { activeProfileDestination = ProfileDestination.SECURITY }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingRow(stringResource(R.string.profile_notifications), Icons.Default.NotificationsNone) { activeProfileDestination = ProfileDestination.NOTIFICATIONS }
+                    SettingRow(stringResource(R.string.profile_notifications), Icons.Outlined.Notifications) { activeProfileDestination = ProfileDestination.NOTIFICATIONS }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingRow(stringResource(R.string.profile_wallets), Icons.Default.Wallet, onManageWallets)
+                    SettingRow(stringResource(R.string.profile_wallets), Icons.Outlined.Wallet, onManageWallets)
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    SettingRow(stringResource(R.string.profile_about), Icons.Default.Info) { showAboutDialog = true }
+                    SettingRow(stringResource(R.string.profile_about), Icons.Outlined.Info) { showAboutDialog = true }
                 }
             }
         }
@@ -444,7 +444,7 @@ private fun StatCell(label: String, value: String, modifier: Modifier, suffix: S
             text = if (suffix.isBlank()) value else "$value $suffix",
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             softWrap = true
         )
     }
@@ -467,6 +467,6 @@ private fun SettingRow(
         }
         Text(title, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyMedium)
-        Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f))
+        Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f))
     }
 }
