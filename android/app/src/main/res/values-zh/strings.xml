@@ -350,10 +350,10 @@
     <string name="community_submit_project">提交新空投项目</string>
     <string name="community_intro">发现值得关注的 Web3 项目，查看社区真实参与数据与口碑</string>
     <string name="community_search">搜索社区项目</string>
-    <string name="community_search_hint">搜索项目名称、链或标签</string>
-    <string name="community_filter_airdrop">筛选空投条件</string>
+    <string name="community_search_hint">搜索项目</string>
+    <string name="community_filter_airdrop">筛选</string>
     <string name="community_filter_count">筛选空投条件 · %1$d</string>
-    <string name="community_favorites">我的收藏</string>
+    <string name="community_favorites">收藏</string>
     <string name="community_public_data">社区公开数据 · 脱敏汇总</string>
     <string name="community_rankings">社区榜单</string>
     <string name="community_loading_stats">正在读取社区统计…</string>
@@ -424,7 +424,7 @@
     <string name="projects_filter_tracking">进行中</string>
     <string name="projects_filter_upcoming">待开始</string>
     <string name="projects_filter_completed">已完成</string>
-    <string name="projects_management_title">项目管理</string>
+    <string name="projects_management_title">项目库</string>
     <string name="projects_management_subtitle">跟踪参与进度与真实净盈亏</string>
     <string name="projects_create">新建项目</string>
     <string name="projects_load_error">暂时无法加载项目</string>
@@ -742,7 +742,7 @@
     <string name="acct_center">账单</string>
     <string name="acct_center_help">真实支出、实际收益与待确认记录统一管理</string>
     <string name="acct_close_center">关闭记账中心</string>
-    <string name="acct_current_wallet">当前记账钱包</string>
+    <string name="acct_current_wallet">当前钱包</string>
     <string name="acct_loading_wallet">正在读取钱包…</string>
     <string name="acct_no_wallet">尚未选择钱包</string>
     <string name="acct_connect_wallet">连接钱包</string>
@@ -782,8 +782,8 @@
     <string name="acct_incomplete_count">%1$d 笔记录的收益 USD 估值不完整，净收益暂不汇总，避免把未估值金额当作 0。</string>
     <string name="acct_period_empty">该周期暂无已确认账单。</string>
     <string name="acct_estimate_note">预计金额只在单笔记录详情中单独展示；本统计只汇总实际记账数据。</string>
-    <string name="acct_pending_summary">%1$d 笔待确认账单。链上回执、手动记录与失败交易的费用核对均在这里继续处理；不会自动算作已完成。</string>
-    <string name="acct_open_pending">打开待确认与链上记录</string>
+    <string name="acct_pending_summary">%1$d 笔待确认</string>
+    <string name="acct_open_pending">打开待确认</string>
     <string name="acct_recent_pending">最近待确认</string>
     <string name="acct_pending_transaction">待确认交易</string>
     <string name="acct_none_pending">目前没有待确认账单。</string>
@@ -983,4 +983,5 @@
     <string name="profile_import_short">导入数据</string>
     <string name="assets_chains">覆盖链</string>
     <string name="assets_connected">已连接</string>
+    <string name="assets_connection">连接状态</string>
 </resources>
