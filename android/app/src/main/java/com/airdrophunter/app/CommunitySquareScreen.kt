@@ -259,7 +259,7 @@ fun CommunitySquareScreen(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = context.getString(R.string.community_search_hint),
-                    heightDp = 46,
+                    heightDp = 44,
                     trailingClear = true
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
