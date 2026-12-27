@@ -14,10 +14,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,7 +26,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import android.widget.Toast
@@ -118,7 +116,7 @@ fun MicroCommunityScreen(
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(projectName, modifier = Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(projectName, modifier = Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                 Text(context.getString(R.string.micro_review_intro), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 AppButton(
                     text = if (isJoined) context.getString(R.string.micro_added_to_library) else context.getString(R.string.micro_add_to_library),
@@ -136,7 +134,7 @@ fun MicroCommunityScreen(
                     },
                     enabled = !isJoined,
                     style = AppButtonStyle.SECONDARY,
-                    leadingIcon = if (isJoined) Icons.Default.Check else Icons.Default.Add
+                    leadingIcon = if (isJoined) Icons.Outlined.Check else Icons.Outlined.Add
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -147,7 +145,7 @@ fun MicroCommunityScreen(
                     }
                     overallProject?.logo?.takeIf { it.isNotBlank() }?.let { logo ->
                         Surface(shape = RoundedCornerShape(AppDesignTokens.Radius.Md.dp), color = MaterialTheme.colorScheme.surface) {
-                            Text(logo, Modifier.padding(8.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            Text(logo, Modifier.padding(8.dp), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -233,7 +231,7 @@ fun MicroCommunityScreen(
                 elevation = CardDefaults.cardElevation(0.dp)
             ) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(context.getString(R.string.micro_local_ratings), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                    Text(context.getString(R.string.micro_local_ratings), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                     Text(
                         if (ratings.isEmpty()) context.getString(R.string.micro_no_local_ratings)
                         else context.getString(R.string.micro_local_rating_summary, ratings.size, String.format(java.util.Locale.US, "%.1f", average ?: 0.0)),
@@ -243,7 +241,7 @@ fun MicroCommunityScreen(
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(context.getString(R.string.micro_local_rating_records),
                                 Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
-                            Text("★".repeat(rating.score), color = Color(0xFFFFB12B), style = MaterialTheme.typography.bodySmall)
+                            Text("★".repeat(rating.score), color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
@@ -256,13 +254,13 @@ fun MicroCommunityScreen(
             ) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(context.getString(R.string.micro_rate_project), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                    Text(context.getString(R.string.micro_rate_project), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         (1..5).forEach { score ->
                             Icon(
-                                imageVector = if (score <= selectedScore) Icons.Default.Star else Icons.Outlined.StarBorder,
+                                imageVector = if (score <= selectedScore) Icons.Outlined.StarBorder else Icons.Outlined.StarBorder,
                                 contentDescription = context.getString(R.string.micro_score_accessibility, score),
-                                tint = if (score <= selectedScore) Color(0xFFFFB12B) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (score <= selectedScore) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(44.dp).appPressFeedback(
                                     onClick = {
                                         if (!participationChecked || !canRate) {
@@ -327,14 +325,14 @@ private fun CommunitySnapshotPeriodMetric(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(context.getString(R.string.micro_gas_spend), color = gasColor, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 Text(formatCompactUsd(gas), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                 Text(tokenHint(context, gasTokens), color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(context.getString(R.string.micro_reward_income), color = rewardColor, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                 Text(formatCompactUsd(reward), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                 Text(tokenHint(context, rewardTokens), color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelSmall, maxLines = 1)
             }
@@ -354,7 +352,7 @@ private fun CommunitySnapshotPeriodMetric(
                     ) {
                         if (gasWeight >= 0.15f) {
                             Text("${(gasWeight * 100).roundToInt()}%", color = MaterialTheme.colorScheme.onError,
-                                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -368,7 +366,7 @@ private fun CommunitySnapshotPeriodMetric(
                     ) {
                         if (rewardWeight >= 0.15f) {
                             Text("${(rewardWeight * 100).roundToInt()}%", color = MaterialTheme.colorScheme.onSecondary,
-                                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
