@@ -43,7 +43,7 @@ fun AppBottomBar(
     val colors = MaterialTheme.colorScheme
     val line = colors.outlineVariant
     Box(
-        modifier = modifier.fillMaxWidth().background(colors.surface).drawBehind {
+        modifier = modifier.fillMaxWidth().background(colors.background).drawBehind {
             drawLine(color = line, start = androidx.compose.ui.geometry.Offset(0f, 0f),
                 end = androidx.compose.ui.geometry.Offset(size.width, 0f), strokeWidth = 1.dp.toPx())
         }
@@ -59,22 +59,15 @@ fun AppBottomBar(
                         .appPressFeedback(onClick = { onSelect(index) },
                             scale = AppDesignTokens.Motion.PressButtonScale, role = Role.Tab)
                         .semantics { this.selected = selected }
-                        .padding(top = 7.dp),
+                        .padding(top = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top
                 ) {
-                    Box(
-                        modifier = Modifier.width(52.dp).height(28.dp).background(
-                            if (selected) colors.primaryContainer else Color.Transparent,
-                            RoundedCornerShape(AppDesignTokens.Radius.Full.dp)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(item.icon, contentDescription = null, modifier = Modifier.size(22.dp),
-                            tint = if (selected) colors.primary else colors.onSurfaceVariant)
-                    }
-                    Spacer(Modifier.height(3.dp))
+                    Icon(item.icon, contentDescription = null, modifier = Modifier.size(22.dp),
+                        tint = if (selected) colors.primary else colors.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
                     Text(item.label,
-                        color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+                        color = if (selected) colors.primary else colors.onSurfaceVariant,
                         fontSize = 11.sp, lineHeight = 14.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
                 }
