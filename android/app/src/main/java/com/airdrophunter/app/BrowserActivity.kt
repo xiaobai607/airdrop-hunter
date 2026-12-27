@@ -61,9 +61,9 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -127,18 +127,11 @@ class BrowserActivity : ComponentActivity() {
         val wallets = parseWallets(intent.getStringExtra(EXTRA_WALLETS_JSON).orEmpty())
         val selectedId = intent.getStringExtra(EXTRA_SELECTED_WALLET_ID).orEmpty()
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        val isDarkSystemTheme =
-            (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val systemBarColor = if (isDarkSystemTheme) AndroidColor.rgb(18, 18, 20) else AndroidColor.rgb(248, 248, 250)
+        val systemBarColor = AndroidColor.rgb(11, 14, 17)
         window.statusBarColor = systemBarColor
         window.navigationBarColor = systemBarColor
         @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = if (isDarkSystemTheme) {
-            0
-        } else {
-            android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        }
+        window.decorView.systemUiVisibility = 0
         setContent {
             AirdropHunterTheme {
                 BrowserScreen(site.ifBlank { Uri.parse(url).host.orEmpty() }, url, wallets, selectedId, intent.getStringExtra(EXTRA_QUICK_COPY_ADDRESS).orEmpty()) { finish() }
@@ -435,7 +428,7 @@ private fun BrowserScreen(
                     title = { Text(title, color = MaterialTheme.colorScheme.onBackground,
                         style = MaterialTheme.typography.titleLarge, maxLines = 1) },
                     navigationIcon = {
-                        AppIconButton(Icons.Default.ArrowBack, context.getString(R.string.browser_back), onExit)
+                        AppIconButton(Icons.Outlined.ArrowBack, context.getString(R.string.browser_back), onExit)
                     },
                     actions = {
                         AppButton(
@@ -499,7 +492,7 @@ private fun BrowserScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Default.Warning, contentDescription = null,
+                                Icon(Icons.Outlined.WarningAmber, contentDescription = null,
                                     tint = if (androidx.compose.foundation.isSystemInDarkTheme())
                                         AppDesignTokens.Dark.Warning else AppDesignTokens.Light.Warning,
                                     modifier = Modifier.size(18.dp))
@@ -1165,10 +1158,10 @@ private fun BrowserScreen(
                 DappProviderBridge.error(pending.replyProxy, pending.request.id, 4001, "User rejected wallet connection")
                 pendingDappConnection = null
             },
-            title = { Text(context.getString(R.string.browser_connect_request_title), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold) },
+            title = { Text(context.getString(R.string.browser_connect_request_title), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(context.getString(R.string.browser_source_website, requestedHost), color = Color(0xFFB42318), fontWeight = FontWeight.Bold)
+                    Text(context.getString(R.string.browser_source_website, requestedHost), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                     Text(context.getString(R.string.browser_connect_explanation), color = MaterialTheme.colorScheme.onSurface)
                 }
             },
@@ -1204,9 +1197,9 @@ private fun BrowserScreen(
 
     if (showWalletPicker) {
         Dialog(onDismissRequest = { showWalletPicker = false }) {
-            Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface) {
+            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(context.getString(R.string.browser_select_wallet), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(context.getString(R.string.browser_select_wallet), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     if (wallets.isEmpty()) Text(context.getString(R.string.browser_no_saved_wallet), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     wallets.forEach { wallet ->
                         AppTextButton(onClick = { selectedWallet = wallet; showWalletPicker = false }, modifier = Modifier.fillMaxWidth()) {
@@ -1285,7 +1278,7 @@ private fun BrowserPageOverlay(
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(Icons.Default.CloudOff, contentDescription = null,
+                Icon(Icons.Outlined.CloudOff, contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(64.dp))
                 Text(
                     if (errorDetail?.contains("30 秒") == true || errorDetail?.contains("30 seconds") == true) stringResource(R.string.browser_load_timeout) else stringResource(R.string.browser_cannot_open),
