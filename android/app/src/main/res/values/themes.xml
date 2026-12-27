@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AirdropHunter" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.AirdropHunter" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">?android:colorBackground</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#0B0E11</item>
+        <item name="android:windowBackground">#0B0E11</item>
+        <item name="android:navigationBarColor">#0B0E11</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
     <style name="Theme.AirdropHunter.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#0D8279</item>
+        <item name="windowSplashScreenBackground">#0B0E11</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.AirdropHunter</item>
     </style>
