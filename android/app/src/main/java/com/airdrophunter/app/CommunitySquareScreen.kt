@@ -47,6 +47,7 @@ import com.airdrophunter.app.ui.components.StaggeredListItem
 import com.airdrophunter.app.ui.components.AppIconButton
 import com.airdrophunter.app.ui.components.AppTextButton
 import com.airdrophunter.app.ui.components.AppButtonStyle
+import com.airdrophunter.app.ui.components.Hairline
 import java.time.Instant
 import java.util.Locale
 
@@ -231,18 +232,18 @@ fun CommunitySquareScreen(
 
     LazyColumn(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        context.getString(R.string.community_square_title),
-                        modifier = Modifier.weight(1f).semantics { heading() },
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = context.getString(R.string.community_search_hint),
+                        modifier = Modifier.weight(1f),
+                        heightDp = 42,
+                        trailingClear = true
                     )
                     AppIconButton(
                         icon = Icons.Outlined.Add,
@@ -250,43 +251,11 @@ fun CommunitySquareScreen(
                         onClick = { showSubmissionDialog = true }
                     )
                 }
-                Text(
-                    context.getString(R.string.community_intro),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
-                AppTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = context.getString(R.string.community_search_hint),
-                    heightDp = 44,
-                    trailingClear = true
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AppButton(
-                        text = if (airdropFilterSelection.selectedCount == 0) context.getString(R.string.community_filter_airdrop) else context.getString(R.string.community_filter_count, airdropFilterSelection.selectedCount),
-                        onClick = { showAirdropFilters = true },
-                        modifier = Modifier.weight(1f),
-                        style = AppButtonStyle.SECONDARY,
-                        heightDp = 40,
-                        fontSizeSp = 14
-                    )
-                    AppChip(context.getString(R.string.community_favorites), favoritesOnly, onClick = { favoritesOnly = !favoritesOnly })
-                }
-                Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(AppDesignTokens.Radius.Full.dp)) {
-                    Text(
-                        context.getString(R.string.community_public_data),
-                        Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-        }
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(context.getString(R.string.community_rankings), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     CommunityRanking.values().forEach { option ->
                         AppChip(
                             text = context.getString(option.titleRes),
@@ -294,25 +263,26 @@ fun CommunitySquareScreen(
                             onClick = { ranking = option }
                         )
                     }
+                    AppChip(
+                        text = if (airdropFilterSelection.selectedCount == 0) context.getString(R.string.community_filter_airdrop)
+                               else context.getString(R.string.community_filter_count, airdropFilterSelection.selectedCount),
+                        selected = airdropFilterSelection.selectedCount > 0,
+                        onClick = { showAirdropFilters = true }
+                    )
+                    AppChip(context.getString(R.string.community_favorites), favoritesOnly, onClick = { favoritesOnly = !favoritesOnly })
                 }
-                Text(when {
-                    statsLoading -> context.getString(R.string.community_loading_stats)
-                    ranking == CommunityRanking.REWARD -> context.getString(R.string.community_rank_reward_help)
-                    ranking == CommunityRanking.GAS -> context.getString(R.string.community_rank_gas_help)
-                    else -> context.getString(R.string.community_rank_new_help)
-                }, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall)
+                Text(
+                    when {
+                        statsLoading -> context.getString(R.string.community_loading_directory)
+                        catalogError != null && catalogEntries.isEmpty() -> catalogError!!
+                        else -> context.getString(R.string.community_project_count, displayedProjects.size)
+                    },
+                    color = if (catalogError != null && catalogEntries.isEmpty()) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                    fontSize = 11.sp
+                )
+                Hairline()
             }
-        }
-        item {
-            Text(
-                when {
-                    statsLoading -> context.getString(R.string.community_loading_directory)
-                    catalogError != null && catalogEntries.isEmpty() -> catalogError!!
-                    else -> context.getString(R.string.community_project_count, displayedProjects.size) + if (statsLoading) context.getString(R.string.community_stats_loading_suffix) else ""
-                },
-                color = if (catalogError != null && catalogEntries.isEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                style = MaterialTheme.typography.labelSmall
-            )
         }
         if (displayedProjects.isEmpty()) {
             item {
@@ -324,151 +294,101 @@ fun CommunitySquareScreen(
                         searchQuery.isNotBlank() -> context.getString(R.string.community_no_search_match)
                         else -> context.getString(R.string.community_no_projects)
                     },
-                    Modifier.fillMaxWidth().padding(vertical = 24.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 16.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                    style = MaterialTheme.typography.bodyMedium
+                    fontSize = 13.sp
                 )
             }
         }
         itemsIndexed(displayedProjects, key = { _, project -> project.id }) { index, project ->
             StaggeredListItem(project.id, index) {
-            Card(
-                modifier = Modifier.fillMaxWidth().appPressFeedback(
-                    onClick = { onProjectSelected(project.id, project.name, project.chain) },
-                    scale = 0.96f
-                ),
-                shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(0.dp), border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(AppDesignTokens.Radius.Md.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(40.dp)) {
-                            Box(contentAlignment = Alignment.Center) { Text(project.logo, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 18.sp) }
+            Column {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .appPressFeedback(onClick = { onProjectSelected(project.id, project.name, project.chain) }, scale = 1f)
+                        .padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(36.dp)) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(project.logo, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                         }
-                        Spacer(Modifier.width(11.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            project.name,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            listOf(project.chain, project.tags.firstOrNull().orEmpty())
+                                .filter { it.isNotBlank() }.joinToString(" · "),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        val hasData = project.gas > 0.0 || project.reward > 0.0
+                        if (hasData) {
                             Text(
-                                project.name,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.titleSmall,
+                                String.format(Locale.US, "$%.2f", project.reward.coerceAtLeast(0.0)),
+                                color = MaterialTheme.colorScheme.secondary,
+                                fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                maxLines = 1
                             )
                             Text(
-                                project.chain,
+                                context.getString(R.string.community_gas_spend) + " " +
+                                    String.format(Locale.US, "$%.2f", project.gas.coerceAtLeast(0.0)),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 11.sp,
+                                maxLines = 1
+                            )
+                        } else {
+                            Text(
+                                context.getString(R.string.community_no_data_short),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                                fontSize = 11.sp,
                                 maxLines = 1
                             )
                         }
-                        Spacer(Modifier.width(8.dp))
-                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Surface(
-                                color = if (!project.isActive) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
-                                shape = RoundedCornerShape(AppDesignTokens.Radius.Full.dp)
-                            ) {
-                                Text(
-                                    context.getString(project.labelRes), Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    color = if (!project.isActive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold
-                                )
+                    }
+                    AppIconButton(
+                        icon = if (project.id in joinedOfficialIds) Icons.Outlined.Check else Icons.Outlined.Add,
+                        contentDescription = if (project.id in joinedOfficialIds) context.getString(R.string.community_added_to_library) else context.getString(R.string.community_add_to_library),
+                        enabled = project.id in joinedOfficialIds || project.id !in addingProjectIds,
+                        onClick = {
+                            if (project.id !in joinedOfficialIds) scope.launch {
+                                addingProjectIds = addingProjectIds + project.id
+                                val added = runCatching {
+                                    CacheStore.joinCommunityProject(project.id, project.name)
+                                }.getOrDefault(false)
+                                addingProjectIds = addingProjectIds - project.id
+                                Toast.makeText(
+                                    context,
+                                    if (added) context.getString(R.string.community_joined_project, project.name) else context.getString(R.string.community_add_failed),
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
-                        AppIconButton(
-                            icon = if (project.id in joinedOfficialIds) Icons.Outlined.Check else Icons.Outlined.Add,
-                            contentDescription = if (project.id in joinedOfficialIds) context.getString(R.string.community_added_to_library) else context.getString(R.string.community_add_to_library),
-                            enabled = project.id in joinedOfficialIds || project.id !in addingProjectIds,
-                            onClick = {
-                                if (project.id !in joinedOfficialIds) scope.launch {
-                                    addingProjectIds = addingProjectIds + project.id
-                                    val added = runCatching {
-                                        CacheStore.joinCommunityProject(project.id, project.name)
-                                    }.getOrDefault(false)
-                                    addingProjectIds = addingProjectIds - project.id
-                                    Toast.makeText(
-                                        context,
-                                        if (added) context.getString(R.string.community_joined_project, project.name) else context.getString(R.string.community_add_failed),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
-                        )
-                        AppIconButton(
-                            icon = if (project.id in favoriteIds) Icons.Outlined.FavoriteBorder else Icons.Outlined.FavoriteBorder,
-                            contentDescription = if (project.id in favoriteIds) context.getString(R.string.community_remove_favorite) else context.getString(R.string.community_add_favorite),
-                            onClick = {
-                                scope.launch {
-                                    // Favorites are personal local data in the current release.
-                                    CacheStore.toggleCommunityFavorite(project.id, project.name)
-                                }
-                            }
-                        )
-                    }
-                    Text(
-                        if (project.ratingCount > 0 && project.averageRating != null)
-                            context.getString(R.string.community_rating_summary, String.format(Locale.US, "%.1f", project.averageRating), context.getString(project.reputationRes), project.ratingCount)
-                        else context.getString(R.string.community_no_global_rating),
-                        color = if (project.ratingCount > 0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
-                        style = MaterialTheme.typography.labelSmall
                     )
-                    val hasContributionData = project.gas > 0.0 || project.reward > 0.0
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(context.getString(R.string.community_reward_overview), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelSmall)
-                            Text(
-                                if (hasContributionData) String.format(Locale.US, "$%.2f", project.reward.coerceAtLeast(0.0)) else context.getString(R.string.community_no_data),
-                                color = if (hasContributionData) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(context.getString(R.string.community_gas_spend), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelSmall)
-                            Text(
-                                if (hasContributionData) String.format(Locale.US, "$%.2f", project.gas.coerceAtLeast(0.0)) else context.getString(R.string.community_no_data),
-                                color = if (hasContributionData) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                    val totalGasReward = project.gas.coerceAtLeast(0.0) + project.reward.coerceAtLeast(0.0)
-                    if (totalGasReward > 0.0) {
-                        val gasShare = (project.gas.coerceAtLeast(0.0) / totalGasReward).toFloat().coerceIn(0f, 1f)
-                        val comparisonBrush = when {
-                            gasShare <= 0f -> SolidColor(MaterialTheme.colorScheme.secondary)
-                            gasShare >= 1f -> SolidColor(MaterialTheme.colorScheme.error)
-                            else -> Brush.horizontalGradient(
-                                colorStops = arrayOf(
-                                    0f to MaterialTheme.colorScheme.error,
-                                    gasShare to MaterialTheme.colorScheme.error,
-                                    gasShare to MaterialTheme.colorScheme.secondary,
-                                    1f to MaterialTheme.colorScheme.secondary
-                                )
-                            )
-                        }
-                        Box(
-                            Modifier.fillMaxWidth().height(6.dp)
-                                .background(comparisonBrush, RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
-                        )
-                    }
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        project.tags.forEach { tag ->
-                            Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(AppDesignTokens.Radius.Md.dp)) {
-                                Text(tag, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                    AppIconButton(
+                        icon = Icons.Outlined.FavoriteBorder,
+                        contentDescription = if (project.id in favoriteIds) context.getString(R.string.community_remove_favorite) else context.getString(R.string.community_add_favorite),
+                        onClick = {
+                            scope.launch {
+                                CacheStore.toggleCommunityFavorite(project.id, project.name)
                             }
                         }
-                    }
-
-
+                    )
                 }
+                if (index != displayedProjects.lastIndex) Hairline()
             }
             }
         }
