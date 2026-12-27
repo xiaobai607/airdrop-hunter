@@ -6,7 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,7 +45,7 @@ fun ProfileDestinationDialog(destination: ProfileDestination, onDismiss: () -> U
                     },
                     navigationIcon = {
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = stringResource(R.string.pd_back), tint = MaterialTheme.colorScheme.onSurface)
+                            Icon(Icons.Outlined.ArrowBack, contentDescription = stringResource(R.string.pd_back), tint = MaterialTheme.colorScheme.onSurface)
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -67,11 +67,11 @@ fun ProfileDestinationDialog(destination: ProfileDestination, onDismiss: () -> U
 
 @Composable
 private fun SettingsDestinationContent(onOpenLanguageSettings: () -> Unit) {
-    Text(stringResource(R.string.pd_preferences), modifier = Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.pd_preferences), modifier = Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     DestinationInfoRow(stringResource(R.string.pd_appearance), stringResource(R.string.pd_appearance_help))
     DestinationActionRow(stringResource(R.string.pd_language), stringResource(R.string.pd_language_help), onOpenLanguageSettings)
     DestinationInfoRow(stringResource(R.string.pd_browser), stringResource(R.string.pd_browser_help))
-    Text(stringResource(R.string.pd_data_diagnostics), modifier = Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.pd_data_diagnostics), modifier = Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     DestinationInfoRow(stringResource(R.string.pd_cache), stringResource(R.string.pd_cache_help))
     DestinationInfoRow(stringResource(R.string.pd_diagnostics), stringResource(R.string.pd_diagnostics_help))
 }
@@ -90,7 +90,7 @@ private fun SecurityDestinationContent() {
         )
     }
 
-    Text(stringResource(R.string.pd_external_sessions), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    Text(stringResource(R.string.pd_external_sessions), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     if (accounts.isEmpty()) {
         DestinationInfoCard {
             Text(stringResource(R.string.pd_no_sessions), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
@@ -113,7 +113,7 @@ private fun SecurityDestinationContent() {
     }
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.pd_site_permissions), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.pd_site_permissions), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         if (origins.isNotEmpty()) TextButton(onClick = { DappOriginPermissionStore.revokeAll() }) { Text(stringResource(R.string.pd_revoke_all)) }
     }
     if (origins.isEmpty()) {
