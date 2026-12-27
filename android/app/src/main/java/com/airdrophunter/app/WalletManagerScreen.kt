@@ -266,7 +266,7 @@ fun WalletManagerScreen(
             OverviewBand(
                 columns = listOf(
                     context.getString(R.string.home_overview_wallets) to state.wallets.size.toString(),
-                    context.getString(R.string.assets_connect) to
+                    context.getString(R.string.assets_connection) to
                         if (connectedAccounts.isNotEmpty()) context.getString(R.string.assets_connected)
                         else context.getString(R.string.common_none_short),
                     context.getString(R.string.assets_chains) to state.wallets.map { it.ecosystem }.distinct().size.toString()
