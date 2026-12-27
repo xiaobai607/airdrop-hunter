@@ -93,7 +93,7 @@ fun OverviewBand(
                 Text(
                     value,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 20.sp,
+                    fontSize = if (value.firstOrNull()?.let { it.isDigit() || it == '$' || it == '-' } == true) 20.sp else 15.sp,
                     lineHeight = 24.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
