@@ -60,6 +60,9 @@ import com.airdrophunter.app.ui.components.AppIconButton
 import com.airdrophunter.app.ui.components.AppChip
 import com.airdrophunter.app.ui.components.AppTextButton
 import com.airdrophunter.app.ui.components.AppTextField
+import com.airdrophunter.app.ui.components.EmptyRow
+import com.airdrophunter.app.ui.components.Hairline
+import com.airdrophunter.app.ui.components.OverviewBand
 import kotlinx.coroutines.launch
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.animation.core.VectorConverter
@@ -1233,7 +1236,7 @@ fun AccountingCenterScreen(
     var ledgerRows by remember { mutableStateOf<List<PersonalLedgerWriteRequest>>(emptyList()) }
     var isLoadingLedger by remember { mutableStateOf(true) }
     var ledgerLoadError by remember { mutableStateOf<String?>(null) }
-    var selectedSection by remember { mutableStateOf("history") }
+    var selectedSection by remember { mutableStateOf("pending") }
     var selectedPeriod by remember { mutableStateOf("month") }
     var expandedRecordId by remember { mutableStateOf<String?>(null) }
     var showPendingManager by remember { mutableStateOf(false) }
@@ -1298,99 +1301,102 @@ fun AccountingCenterScreen(
     val actualRewardTotal = periodSummary.valuedActualRewardUsd
     val completeNetTotal = periodSummary.completeNetProfitUsd
     val pendingBills = remember(pending) { pending.filterNot { it.txHash.startsWith("MOCK-") } }
+    val monthSummary = remember(ledgerRows) {
+        val now = java.util.Calendar.getInstance()
+        summarizePersonalLedgerRows(ledgerRows.filter { row ->
+            val ts = runCatching { Instant.parse(row.occurred_at).toEpochMilli() }.getOrNull()
+                ?: return@filter false
+            val date = java.util.Calendar.getInstance().apply { timeInMillis = ts }
+            ts <= now.timeInMillis &&
+                date.get(java.util.Calendar.YEAR) == now.get(java.util.Calendar.YEAR) &&
+                date.get(java.util.Calendar.MONTH) == now.get(java.util.Calendar.MONTH)
+        })
+    }
 
     Column(
         modifier = modifier.fillMaxSize()
             .navigationBarsPadding().imePadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        OverviewBand(
+            columns = listOf(
+                stringResource(R.string.bills_month_gas) to
+                    if (monthSummary.recordCount > 0) "$" + String.format(Locale.US, "%.2f", monthSummary.actualGasUsd)
+                    else stringResource(R.string.common_none_short),
+                stringResource(R.string.bills_month_income) to
+                    if (monthSummary.recordCount > 0) "$" + String.format(Locale.US, "%.2f", monthSummary.valuedActualRewardUsd)
+                    else stringResource(R.string.common_none_short),
+                stringResource(R.string.bills_pending_count) to realPendingCount.toString()
+            )
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(stringResource(R.string.acct_center), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.acct_center_help),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.acct_current_wallet), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp)
+                Text(
+                    selectedWallet?.let { "${it.wallet_name} · ${it.chain} · ${shortAddress(it.address)}" }
+                        ?: if (isLoadingWallets) context.getString(R.string.i18n_loading_wallets) else context.getString(R.string.i18n_no_wallet_selected),
+                    color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp, maxLines = 1
+                )
             }
-            if (showClose) AppIconButton(icon = Icons.Outlined.Close, contentDescription = stringResource(R.string.acct_close_center), onClick = onClose)
-        }
-
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        ) {
-            Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(stringResource(R.string.acct_current_wallet), color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelSmall)
-                    Text(
-                        selectedWallet?.let { "${it.wallet_name} · ${it.chain} · ${shortAddress(it.address)}" }
-                            ?: if (isLoadingWallets) context.getString(R.string.i18n_loading_wallets) else context.getString(R.string.i18n_no_wallet_selected),
-                        color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AppTextButton(onClick = onConnectWallet) { Text(stringResource(R.string.acct_connect_wallet)) }
-                    Box {
-                    AppButton(
-                        text = stringResource(R.string.acct_switch),
-                        onClick = { if (!isLoadingWallets && wallets.isNotEmpty()) walletMenuExpanded = true },
-                        enabled = !isLoadingWallets && wallets.isNotEmpty(),
-                        style = AppButtonStyle.SECONDARY, fullWidth = false, heightDp = 38, fontSizeSp = 13
-                    )
-                    DropdownMenu(expanded = walletMenuExpanded, onDismissRequest = { walletMenuExpanded = false }) {
-                        wallets.forEach { wallet ->
-                            DropdownMenuItem(
-                                text = { Text("${wallet.wallet_name} · ${wallet.chain} · ${shortAddress(wallet.address)}") },
-                                onClick = { selectedWallet = wallet; walletMenuExpanded = false }
-                            )
-                        }
-                    }
-                    }
-                }
-            }
-        }
-        walletLoadError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-        if (!isLoadingWallets && wallets.isEmpty()) {
-            Text(stringResource(R.string.acct_wallet_empty),
-                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
-                .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            listOf("history" to context.getString(R.string.i18n_ledger_history), "stats" to context.getString(R.string.i18n_income_expense), "pending" to context.getString(R.string.i18n_pending)).forEach { (id, label) ->
-                val selected = selectedSection == id
-                Surface(
-                    modifier = Modifier.weight(1f).height(38.dp)
-                        .clip(RoundedCornerShape(AppDesignTokens.Radius.Full.dp))
-                        .clickable { selectedSection = id },
-                    color = if (selected) MaterialTheme.colorScheme.surface else androidx.compose.ui.graphics.Color.Transparent,
-                    shape = RoundedCornerShape(AppDesignTokens.Radius.Full.dp),
-                    shadowElevation = if (selected) 1.dp else 0.dp
-                ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            label,
-                            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            maxLines = 1
+            AppTextButton(onClick = onConnectWallet) { Text(stringResource(R.string.acct_connect_wallet), fontSize = 13.sp) }
+            Box {
+                AppTextButton(
+                    onClick = { if (!isLoadingWallets && wallets.isNotEmpty()) walletMenuExpanded = true },
+                    enabled = !isLoadingWallets && wallets.isNotEmpty()
+                ) { Text(stringResource(R.string.acct_switch), fontSize = 13.sp) }
+                DropdownMenu(expanded = walletMenuExpanded, onDismissRequest = { walletMenuExpanded = false }) {
+                    wallets.forEach { wallet ->
+                        DropdownMenuItem(
+                            text = { Text("${wallet.wallet_name} · ${wallet.chain} · ${shortAddress(wallet.address)}") },
+                            onClick = { selectedWallet = wallet; walletMenuExpanded = false }
                         )
                     }
                 }
             }
+            if (showClose) AppIconButton(icon = Icons.Outlined.Close, contentDescription = stringResource(R.string.acct_close_center), onClick = onClose)
         }
+        walletLoadError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        Hairline()
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            listOf(
+                "pending" to context.getString(R.string.bills_tab_pending),
+                "history" to context.getString(R.string.bills_tab_history),
+                "stats" to context.getString(R.string.bills_tab_stats)
+            ).forEach { (id, label) ->
+                val selected = selectedSection == id
+                Column(
+                    Modifier.appPressFeedback(onClick = { selectedSection = id }, scale = 1f)
+                        .padding(top = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        label,
+                        color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 13.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1
+                    )
+                    Box(
+                        Modifier.size(width = 28.dp, height = 2.dp).background(
+                            if (selected) MaterialTheme.colorScheme.primary
+                            else androidx.compose.ui.graphics.Color.Transparent,
+                            RoundedCornerShape(1.dp)
+                        )
+                    )
+                }
+            }
+        }
+        Hairline()
 
         when (selectedSection) {
             "history" -> {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.acct_confirmed_bills), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.SemiBold)
+                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Text(context.getString(R.string.i18n_count_entries, ledgerRows.size), color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelSmall)
                     AppTextButton(onClick = { scope.launch { reloadLedger() } }, enabled = !isLoadingLedger) {
@@ -1409,61 +1415,47 @@ fun AccountingCenterScreen(
                             fullWidth = false, heightDp = 40)
                     }
                 } else if (ledgerRows.isEmpty()) {
-                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(
-                                Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceVariant,
-                                    androidx.compose.foundation.shape.CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Outlined.ReceiptLong, contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
-                            }
-                            Text(stringResource(R.string.acct_no_confirmed), color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Text(stringResource(R.string.acct_no_confirmed_help),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                            AppButton(stringResource(R.string.acct_view_pending), onClick = { selectedSection = "pending" },
-                                style = AppButtonStyle.SECONDARY, fullWidth = false, heightDp = 40)
-                        }
+                    Column(Modifier.fillMaxWidth()) {
+                        EmptyRow(
+                            icon = Icons.Outlined.ReceiptLong,
+                            text = stringResource(R.string.acct_no_confirmed),
+                            actionLabel = stringResource(R.string.acct_view_pending),
+                            onAction = { selectedSection = "pending" }
+                        )
+                        Hairline()
                     }
                 } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
                         contentPadding = PaddingValues(bottom = 8.dp)
                     ) {
                         items(ledgerRows, key = { it.client_record_id }) { row ->
                             val expanded = expandedRecordId == row.client_record_id
                             val incomplete = row.extra["usd_profit_complete"] == "false"
-                            Surface(
-                                color = MaterialTheme.colorScheme.surface,
-                                shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                                modifier = Modifier.fillMaxWidth().appPressFeedback(
+                            Column(
+                                Modifier.fillMaxWidth().appPressFeedback(
                                     onClick = { expandedRecordId = if (expanded) null else row.client_record_id },
-                                    scale = 0.98f
-                                )
+                                    scale = 1f
+                                ).padding(vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                            Text(row.project_name.ifBlank { context.getString(R.string.i18n_unnamed_project) }, color = MaterialTheme.colorScheme.onSurface,
-                                                fontWeight = FontWeight.SemiBold)
-                                            Text(
-                                                runCatching { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date.from(Instant.parse(row.occurred_at))) }
-                                                    .getOrDefault(row.occurred_at),
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                style = MaterialTheme.typography.labelSmall
-                                            )
-                                        }
-                                        Surface(color = MaterialTheme.colorScheme.secondaryContainer,
-                                            shape = RoundedCornerShape(AppDesignTokens.Radius.Full.dp)) {
-                                            Text(stringResource(R.string.acct_confirmed_status), modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                style = MaterialTheme.typography.labelSmall)
-                                        }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(row.project_name.ifBlank { context.getString(R.string.i18n_unnamed_project) }, color = MaterialTheme.colorScheme.onSurface,
+                                            fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        Text(
+                                            runCatching { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date.from(Instant.parse(row.occurred_at))) }
+                                                .getOrDefault(row.occurred_at),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            fontSize = 11.sp
+                                        )
                                     }
+                                    Text(
+                                        stringResource(R.string.acct_confirmed_status),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontSize = 11.sp
+                                    )
+                                }
                                     Text(
                                         context.getString(R.string.i18n_actual_gas_reward_line, row.actual_gas_cost_usd, if (incomplete) context.getString(R.string.i18n_reward_valuation_incomplete) else context.getString(R.string.i18n_actual_reward_amount, row.actual_reward_usd)),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall
@@ -1489,8 +1481,8 @@ fun AccountingCenterScreen(
                                         Text(context.getString(R.string.i18n_accounting_method_line, localizedAccountingMethod(context, row.interaction_method)),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                                     }
-                                }
                             }
+                            Hairline()
                         }
                     }
                 }
@@ -1501,12 +1493,7 @@ fun AccountingCenterScreen(
                         AppChip(text = label, selected = selectedPeriod == id, onClick = { selectedPeriod = id })
                     }
                 }
-                Surface(
-                    color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(when (selectedPeriod) { "day" -> context.getString(R.string.acct_today); "week" -> context.getString(R.string.acct_this_week); else -> context.getString(R.string.acct_this_month) },
                             color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
                         Text(context.getString(R.string.acct_period_count, periodRows.size), color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1536,7 +1523,6 @@ fun AccountingCenterScreen(
                                     color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
                             }
                         }
-                    }
                 }
                 if (periodRows.isEmpty()) {
                     Text(stringResource(R.string.acct_period_empty), color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1546,32 +1532,34 @@ fun AccountingCenterScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             else -> {
-                Surface(
-                    color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(AppDesignTokens.Radius.Lg.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(context.getString(R.string.i18n_pending_entries), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(context.getString(R.string.i18n_pending_entries), color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         Text(context.getString(R.string.acct_pending_summary, realPendingCount),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        AppButton(stringResource(R.string.acct_open_pending), onClick = { showPendingManager = true })
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                     }
+                    AppButton(
+                        stringResource(R.string.acct_open_pending),
+                        onClick = { showPendingManager = true },
+                        fullWidth = false, heightDp = 38, fontSizeSp = 13
+                    )
                 }
+                Hairline()
                 if (pendingBills.isNotEmpty()) {
                     Text(stringResource(R.string.acct_recent_pending), color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
-                    LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(Modifier.weight(1f)) {
                         items(pendingBills.take(5), key = { it.id }) { bill ->
-                            Surface(color = MaterialTheme.colorScheme.tertiaryContainer,
-                                shape = RoundedCornerShape(AppDesignTokens.Radius.Md.dp)) {
-                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Column {
+                                Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(if (bill.txHash.startsWith("MANUAL-")) context.getString(R.string.i18n_manual_entry) else context.getString(R.string.i18n_pending_transaction_label),
-                                        color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                                        color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     Text(bill.interactionMethod, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.labelSmall)
+                                        fontSize = 11.sp)
                                     Text(SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(bill.timestamp)),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
                                 }
+                                Hairline()
                             }
                         }
                     }
