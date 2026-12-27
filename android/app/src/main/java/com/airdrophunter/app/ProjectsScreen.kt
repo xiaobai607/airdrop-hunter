@@ -18,10 +18,10 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -186,12 +186,12 @@ fun ProjectsScreen(
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(context.getString(R.string.projects_management_title), modifier = Modifier.semantics { heading() }, color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.SemiBold)
                 Text(context.getString(R.string.projects_management_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall)
             }
             AppIconButton(
-                icon = Icons.Default.Add,
+                icon = Icons.Outlined.Add,
                 contentDescription = context.getString(R.string.projects_create),
                 onClick = { showAddDialog = true }
             )
@@ -273,7 +273,7 @@ fun ProjectsScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(project.name, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
-                                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                     val statusLabel = when (project.status) { "tracking" -> context.getString(R.string.projects_filter_tracking); "completed" -> context.getString(R.string.projects_filter_completed); else -> context.getString(R.string.projects_filter_upcoming) }
                                     Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(AppDesignTokens.Radius.Full.dp)) {
@@ -321,7 +321,7 @@ fun ProjectsScreen(
                                             (netProfit ?: 0.0) >= 0 -> MaterialTheme.colorScheme.secondary
                                             else -> MaterialTheme.colorScheme.error
                                         },
-                                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                        style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                 }
                             }
                             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -342,11 +342,11 @@ fun ProjectsScreen(
                                 ) {
                                     Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(if (project.communityDelisted) context.getString(R.string.projects_private_mode) else if (project.communityOfficialId != null) context.getString(R.string.projects_community) else context.getString(R.string.projects_local), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                        Text(if (project.communityDelisted) context.getString(R.string.projects_private_mode) else if (project.communityOfficialId != null) context.getString(R.string.projects_community) else context.getString(R.string.projects_local), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                                         if (!project.communityDelisted && project.communityOfficialId != null && communityAverage != null) {
-                                            Icon(Icons.Default.Star, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(13.dp))
+                                            Icon(Icons.Outlined.StarBorder, null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.size(13.dp))
                                             Text(String.format(Locale.US, "%.1f", communityAverage), color = MaterialTheme.colorScheme.tertiary,
-                                                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                                         }
                                     }
                                 }
@@ -355,7 +355,7 @@ fun ProjectsScreen(
                             if (state.projects.any { it.id == project.id }) {
                                 Box {
                                     AppIconButton(
-                                        icon = Icons.Default.MoreVert,
+                                        icon = Icons.Outlined.MoreVert,
                                         contentDescription = context.getString(R.string.projects_management_title),
                                         onClick = { actionProject = project }
                                     )
@@ -571,7 +571,7 @@ fun ProjectsScreen(
             shape = RoundedCornerShape(50),
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.surface
-        ) { Icon(Icons.Default.Add, context.getString(R.string.projects_add_accessibility)) }
+        ) { Icon(Icons.Outlined.Add, context.getString(R.string.projects_add_accessibility)) }
     }
 }
 
@@ -582,7 +582,7 @@ private fun EmptyProjects(modifier: Modifier = Modifier, title: String, subtitle
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(Icons.Default.FolderOpen, contentDescription = null,
+        Icon(Icons.Outlined.FolderOpen, contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f), modifier = Modifier.size(54.dp))
         Spacer(Modifier.height(12.dp))
         Text(title, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium,
