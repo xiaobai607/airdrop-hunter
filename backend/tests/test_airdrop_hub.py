@@ -35,6 +35,24 @@ def test_binance_article_detail_preserves_official_html_and_metadata():
     assert detail["catalog_name"] == "Crypto Airdrop"
     assert detail["original_url"].endswith("/example")
 
+def _approved_github_source(**overrides):
+    import copy
+
+    source = {
+        "source_id": "sample-list",
+        "url": "https://raw.githubusercontent.com/owner/repo/0123456789abcdef0123456789abcdef01234567/data.json",
+        "repository": "owner/repo",
+        "license_id": "MIT",
+        "license_url": "https://spdx.org/licenses/MIT.html",
+        "attribution": "Source: owner/repo; retain this notice.",
+        "review_status": "approved",
+        "reviewed_at": "2026-11-11",
+    }
+    source.update(copy.deepcopy(overrides))
+    return source
+
+
+
 def test_github_raw_configuration_requires_manual_license_review_and_commit_pin(monkeypatch):
     import json
 
