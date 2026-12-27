@@ -20,12 +20,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.ReceiptLong
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -141,15 +141,12 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             AirdropHunterTheme {
-                val darkSystem = isSystemInDarkTheme()
                 val barColor = MaterialTheme.colorScheme.background.toArgb()
                 SideEffect {
                     window.statusBarColor = barColor
                     window.navigationBarColor = barColor
                     @Suppress("DEPRECATION")
-                    window.decorView.systemUiVisibility = if (darkSystem) 0 else
-                        android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                        android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                    window.decorView.systemUiVisibility = 0
                 }
                 val initialToken by remember { startupTokenState }
                 val token by TokenStore.observeToken(applicationContext).collectAsStateWithLifecycle(initialValue = initialToken)
@@ -231,11 +228,11 @@ private fun AirdropHunterApp(
 
     // Canonical bottom navigation: Home, Community, Wallet, Accounting, Profile.
     val destinations = listOf(
-        Destination(R.string.tab_home, Icons.Default.Home),
-        Destination(R.string.tab_community, Icons.Default.Public),
-        Destination(R.string.tab_wallet, Icons.Default.AccountBalanceWallet),
-        Destination(R.string.tab_accounting, Icons.Default.ReceiptLong),
-        Destination(R.string.tab_profile, Icons.Default.Person)
+        Destination(R.string.tab_home, Icons.Outlined.Home),
+        Destination(R.string.tab_community, Icons.Outlined.Public),
+        Destination(R.string.tab_wallet, Icons.Outlined.AccountBalanceWallet),
+        Destination(R.string.tab_accounting, Icons.Outlined.ReceiptLong),
+        Destination(R.string.tab_profile, Icons.Outlined.Person)
     )
     val projectTransitionSnapshots = remember { mutableStateMapOf<String, ProjectDto>() }
     val communityTransitionSnapshots = remember { mutableStateMapOf<String, ProjectDto>() }
@@ -286,7 +283,7 @@ private fun AirdropHunterApp(
                     },
                     navigationIcon = {
                         com.airdrophunter.app.ui.components.AppIconButton(
-                            icon = Icons.Default.ArrowBack,
+                            icon = Icons.Outlined.ArrowBack,
                             contentDescription = stringResource(R.string.back),
                             onClick = navigateBack
                         )
