@@ -23,7 +23,7 @@ fun DynamicChainIcon(network: String, modifier: Modifier = Modifier) {
 @Composable
 private fun ChainIconFallback(initial: String, color: Color, modifier: Modifier) {
     Box(modifier.background(color, CircleShape), contentAlignment = Alignment.Center) {
-        Text(initial, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(initial, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -41,7 +41,7 @@ fun ChainIcon(chain: String, networkIcon: String = "", modifier: Modifier = Modi
     }
     if (iconRes != 0) Image(painter = painterResource(iconRes), contentDescription = chain, modifier = modifier)
     else {
-        val palette = listOf(Color(0xFF2878D0), Color(0xFF6B5DD3), Color(0xFF168A83), Color(0xFFB66A2C), Color(0xFF327A65), Color(0xFF596579))
+        val palette = listOf(Color(0xFF1C232B), Color(0xFF1C232B), Color(0xFF1C232B), Color(0xFF1C232B), Color(0xFF1C232B), Color(0xFF1C232B)), Color(0xFF6B5DD3), Color(0xFF168A83), Color(0xFFB66A2C), Color(0xFF327A65), Color(0xFF596579))
         val color = remember(key) { palette.random() }
         val initial = chain.trim().firstOrNull()?.uppercase() ?: "?"
         ChainIconFallback(initial, color, modifier)
