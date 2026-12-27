@@ -352,8 +352,8 @@
     <string name="community_submit_project">Submit a project</string>
     <string name="community_intro">Discover promising Web3 projects and review real community participation data and feedback.</string>
     <string name="community_search">Search community projects</string>
-    <string name="community_search_hint">Search by project name, network, or tag</string>
-    <string name="community_filter_airdrop">Airdrop filters</string>
+    <string name="community_search_hint">Search projects</string>
+    <string name="community_filter_airdrop">Filters</string>
     <string name="community_filter_count">Airdrop filters · %1$d</string>
     <string name="community_favorites">Favorites</string>
     <string name="community_public_data">Public community data · privacy-preserving aggregates</string>
@@ -742,7 +742,7 @@
     <string name="acct_center">Bills</string>
     <string name="acct_center_help">Manage actual expenses, realized rewards, and pending records in one place</string>
     <string name="acct_close_center">Close accounting center</string>
-    <string name="acct_current_wallet">Current accounting wallet</string>
+    <string name="acct_current_wallet">Current wallet</string>
     <string name="acct_loading_wallet">Loading wallets…</string>
     <string name="acct_no_wallet">No wallet selected</string>
     <string name="acct_connect_wallet">Connect wallet</string>
@@ -782,8 +782,8 @@
     <string name="acct_incomplete_count">The USD value of rewards in %1$d entries is incomplete. Net profit is not totaled to avoid treating unvalued amounts as zero.</string>
     <string name="acct_period_empty">No confirmed entries in this period.</string>
     <string name="acct_estimate_note">Estimated amounts appear only in individual entry details. These statistics include realized entries only.</string>
-    <string name="acct_pending_summary">%1$d pending entries. Continue receipt checks, manual records, and failed-transaction fee verification here. Nothing is automatically marked complete.</string>
-    <string name="acct_open_pending">Open pending &amp; on-chain records</string>
+    <string name="acct_pending_summary">%1$d pending</string>
+    <string name="acct_open_pending">Open pending</string>
     <string name="acct_recent_pending">Recently pending</string>
     <string name="acct_pending_transaction">Pending transaction</string>
     <string name="acct_none_pending">There are currently no pending entries.</string>
@@ -983,4 +983,5 @@
     <string name="profile_import_short">Import data</string>
     <string name="assets_chains">Chains</string>
     <string name="assets_connected">Connected</string>
+    <string name="assets_connection">Connection</string>
 </resources>
