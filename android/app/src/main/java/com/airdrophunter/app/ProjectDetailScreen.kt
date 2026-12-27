@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -268,12 +267,12 @@ fun ProjectDetailScreen(project: ProjectDto, modifier: Modifier = Modifier, isGu
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(context.getString(R.string.project_detail_associated_wallets), color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(context.getString(R.string.project_detail_wallet_binding_help),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         }
                         Text(context.getString(R.string.project_detail_wallet_count, assignedWalletIds.size), color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                     }
                     when {
                         isLoadingAssignments -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
@@ -363,7 +362,7 @@ fun ProjectDetailScreen(project: ProjectDto, modifier: Modifier = Modifier, isGu
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(context.getString(R.string.project_detail_personal_ledger), Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
                     val hasLedger = (userProject?.interactionCount ?: 0) > 0
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -445,12 +444,12 @@ fun ProjectDetailScreen(project: ProjectDto, modifier: Modifier = Modifier, isGu
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(context.getString(R.string.project_detail_tasks), color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(context.getString(R.string.project_detail_task_help), color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelSmall)
                         }
                         Text("$completed / ${state.tasks.size}", color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                     }
                     LinearProgressIndicator(progress = { progress },
                         modifier = Modifier.fillMaxWidth().height(6.dp), color = MaterialTheme.colorScheme.primary,
@@ -474,7 +473,7 @@ fun ProjectDetailScreen(project: ProjectDto, modifier: Modifier = Modifier, isGu
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(context.getString(R.string.project_detail_interaction_history), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 if (interactions.isEmpty()) {
                     Text(context.getString(R.string.project_detail_history_help),
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f), style = MaterialTheme.typography.bodySmall)
@@ -492,7 +491,7 @@ fun ProjectDetailScreen(project: ProjectDto, modifier: Modifier = Modifier, isGu
                     verticalAlignment = Alignment.CenterVertically) {
                     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                         Text(task.step_order.toString(), Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     }
                     Checkbox(checked = task.is_completed,
                         onCheckedChange = { checked -> projectDetailViewModel.setCompleted(project.id, task, checked, projectUsesLocalTasks) })
@@ -973,7 +972,7 @@ private fun LedgerPeriodMetric(
     ) {
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall, maxLines = 2)
         Text(value?.let { String.format(Locale.US, "$%.2f", it) } ?: resolvedEmptyLabel.ifBlank { stringResource(R.string.project_detail_incomplete_valuation) }, color = color,
-            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -985,7 +984,7 @@ private fun ProjectMetric(
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall, maxLines = 2)
         Text(value?.let { String.format(Locale.US, "$%.2f", it) } ?: stringResource(R.string.project_detail_incomplete_valuation), color = MaterialTheme.colorScheme.onPrimaryContainer,
-            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
