@@ -12,12 +12,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
@@ -265,7 +265,7 @@ fun WalletManagerScreen(
                     context.getString(R.string.wallet_manager_title),
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.displayLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     context.getString(R.string.wallet_subtitle),
@@ -288,7 +288,7 @@ fun WalletManagerScreen(
                 enabled = !state.isSaving,
                 fullWidth = false,
                 heightDp = 42,
-                leadingIcon = Icons.Default.Add,
+                leadingIcon = Icons.Outlined.Add,
                 fontSizeSp = 14
             )
         }
@@ -310,13 +310,13 @@ fun WalletManagerScreen(
                     Modifier.size(34.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(9.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.FolderOpen, contentDescription = null,
+                    Icon(Icons.Outlined.FolderOpen, contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(19.dp))
                 }
                 Text(context.getString(R.string.wallet_project_library),
                     Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Icon(Icons.Default.ChevronRight, contentDescription = null,
+                Icon(Icons.Outlined.ChevronRight, contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             }
         }
@@ -383,23 +383,23 @@ fun WalletManagerScreen(
                         .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(AppDesignTokens.Radius.Lg.dp))
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant,
                             RoundedCornerShape(AppDesignTokens.Radius.Lg.dp))
-                        .padding(horizontal = 24.dp, vertical = 32.dp),
+                        .padding(horizontal = 20.dp, vertical = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Top
                 ) {
                     Surface(
-                        modifier = Modifier.size(72.dp),
+                        modifier = Modifier.size(48.dp),
                         shape = androidx.compose.foundation.shape.CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer
+                        color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.AccountBalanceWallet, contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(32.dp))
+                            Icon(Icons.Outlined.AccountBalanceWallet, contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                         }
                     }
                     Spacer(Modifier.height(16.dp))
                     Text(context.getString(R.string.wallet_empty), color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         context.getString(R.string.wallet_empty_help),
@@ -465,7 +465,7 @@ fun WalletManagerScreen(
                                     }
                                 }
                                 AppIconButton(
-                                    icon = Icons.Default.Edit,
+                                    icon = Icons.Outlined.Edit,
                                     contentDescription = context.getString(R.string.wallet_edit),
                                     onClick = {
                                         editWalletName = wallet.wallet_name
@@ -476,7 +476,7 @@ fun WalletManagerScreen(
                                     enabled = !state.isSaving
                                 )
                                 AppIconButton(
-                                    icon = Icons.Default.DeleteOutline,
+                                    icon = Icons.Outlined.Delete,
                                     contentDescription = context.getString(R.string.wallet_delete),
                                     onClick = { walletViewModel.delete(wallet, isGuest) },
                                     enabled = !state.isSaving,
