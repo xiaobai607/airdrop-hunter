@@ -14,25 +14,6 @@ interface ApiService {
     @POST("api/auth/register") suspend fun register(@Body request: AuthRequest): AuthResponse
     @POST("api/auth/login") suspend fun login(@Body request: AuthRequest): AuthResponse
     @GET("api/auth/me") suspend fun getMe(): UserProfileDto
-    @GET("api/sources") suspend fun getSources(): List<SourceDto>
-    @GET("api/airdrops") suspend fun getAirdrops(): List<AirdropDto>
-    @GET("api/airdrop-campaigns") suspend fun getAirdropCampaigns(
-        @Query("tier") tier: String? = null,
-        @Query("chain") chain: String? = null,
-        @Query("status") status: String? = null,
-        @Query("campaign_type") campaignType: String? = null,
-        @Query("kyc") kyc: String? = null,
-        @Query("q") query: String? = null,
-        @Query("limit") limit: Int = 40,
-        @Query("offset") offset: Int = 0
-    ): List<AirdropCampaignDto>
-    @GET("api/airdrops/hub") suspend fun getAirdropHub(@Query("chain") chain: String? = null): List<AirdropHubDto>
-    @GET("api/airdrops/hub/{itemId}") suspend fun getAirdropHubDetail(@Path("itemId") itemId: String): AirdropHubDetailDto
-    @GET("api/airdrops/hub/status") suspend fun getAirdropHubStatus(): AirdropHubSyncStatusDto
-    @GET("api/airdrops/hub/sources/status") suspend fun getAirdropHubSourceStatuses(): List<AirdropHubSourceStatusDto>
-    @POST("api/airdrops/sync") suspend fun syncAirdrops(): AirdropHubRefreshResponse
-    @POST("api/airdrops/hub/refresh") suspend fun refreshAirdropHub(): AirdropHubRefreshResponse
-    @POST("api/airdrops") suspend fun createAirdrop(@Body request: AirdropWriteRequest): AirdropDto
     @GET("api/projects") suspend fun getProjects(): List<ProjectDto>
     @GET("api/projects/{projectId}") suspend fun getProject(@Path("projectId") projectId: String): ProjectDto
     @POST("api/projects") suspend fun createProject(@Body request: ProjectWriteRequest): ProjectDto

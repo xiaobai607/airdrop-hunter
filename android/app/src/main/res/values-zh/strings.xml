@@ -2,7 +2,7 @@
     <string name="tab_accounting">记账中心</string>
     <string name="wallet_project_library">我的项目库</string>
     <string name="app_name">DropPilot</string>
-    <string name="tab_home">首页</string><string name="tab_profile">我的</string><string name="tab_community">空投库</string><string name="tab_wallet">钱包</string>
+    <string name="tab_home">首页</string><string name="tab_profile">我的</string><string name="tab_community">社区</string><string name="tab_wallet">钱包</string>
     <string name="home_title">你的空投指挥中心</string><string name="home_subtitle">发现、追踪和管理 Web3 机会。</string>
     <string name="quick_airdrop">空投导航</string><string name="quick_wallet">安全查钱包</string><string name="quick_projects">我的项目</string>
     <string name="market_title">行情看板</string><string name="market_provider">CoinPaprika 实时行情</string><string name="add_coin">添加币种</string><string name="remove_coin">移除</string>
@@ -74,7 +74,7 @@
     <string name="profile_wallets">钱包管理</string>
     <string name="profile_about">关于</string>
     <string name="profile_about_title">关于 DropPilot</string>
-    <string name="profile_about_description">面向空投项目管理、钱包追踪与个人记账的工具。</string>
+    <string name="profile_about_description">钱包追踪、个人记账与社区工具。</string>
     <string name="profile_version">版本 %1$s</string>
     <string name="profile_got_it">知道了</string>
     <string name="backup_password_title">设置备份密码</string>
@@ -105,7 +105,7 @@
     <string name="main_wallet_callback_invalid">交易回调未通过校验，请使用链上同步补单。</string>
     <string name="main_overlay_airdrop_events">空投活动</string>
     <string name="home_heading">首页</string>
-    <string name="home_tagline">空投发现 · 项目任务 · 行情追踪</string>
+    <string name="home_tagline">钱包 · 记账 · 行情 · 社区</string>
     <string name="home_notifications">通知</string>
     <string name="home_quick_actions">快捷入口</string>
     <string name="common_done">完成</string>

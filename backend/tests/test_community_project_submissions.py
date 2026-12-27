@@ -44,8 +44,6 @@ def test_shortened_submission_url_is_held_for_review():
         })
         assert response.status_code == 200
         assert response.json()["status"] == "pending_review"
-        candidates = client.get("/api/airdrops/discovery/candidates").json()
-        assert any(item["title"] == "Short Link Project QA" for item in candidates)
 
 
 def test_public_submission_rejects_unsafe_urls():
@@ -90,10 +88,6 @@ def test_public_submission_holds_idn_and_nonstandard_https_ports_for_review():
         assert custom_port.status_code == 200 and custom_port.json()["status"] == "pending_review"
         assert "国际化编码" in idn.json()["message"]
         assert "非标准 HTTPS 端口" in custom_port.json()["message"]
-        candidates = client.get("/api/airdrops/discovery/candidates").json()
-        titles = {item["title"] for item in candidates}
-        assert "International Domain Project QA" in titles
-        assert "Custom Port Project QA" in titles
 
 
 def test_public_submission_rejects_malformed_domain_labels():

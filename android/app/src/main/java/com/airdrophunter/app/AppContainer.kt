@@ -18,13 +18,8 @@ import com.airdrophunter.app.data.ProfileRepository
 import com.airdrophunter.app.data.AuthRepository
 import com.airdrophunter.app.data.RetrofitAuthRemoteDataSource
 import com.airdrophunter.app.data.RetrofitProfileRemoteDataSource
-import com.airdrophunter.app.data.AirdropHubRepository
-import com.airdrophunter.app.data.AirdropCampaignRepository
-import com.airdrophunter.app.data.RetrofitAirdropHubRemoteDataSource
-import com.airdrophunter.app.data.AirdropsRepository
 import com.airdrophunter.app.data.AccountingRepository
 import com.airdrophunter.app.data.CacheStoreAccountingLocalDataSource
-import com.airdrophunter.app.data.RetrofitAirdropsRemoteDataSource
 import com.airdrophunter.app.data.Web3TransactionRepository
 import com.airdrophunter.app.data.Web3TransactionDraftDao
 import com.airdrophunter.app.data.CacheStore
@@ -68,20 +63,8 @@ class AppContainer {
         ProfileRepository(RetrofitProfileRemoteDataSource(apiService))
     }
 
-    val airdropCampaignRepository: AirdropCampaignRepository by lazy {
-        AirdropCampaignRepository(apiService)
-    }
 
-    val airdropHubRepository: AirdropHubRepository by lazy {
-        AirdropHubRepository(
-            remote = RetrofitAirdropHubRemoteDataSource(apiService),
-            cacheRefresh = cacheRefreshEngine
-        )
-    }
 
-    val airdropsRepository: AirdropsRepository by lazy {
-        AirdropsRepository(RetrofitAirdropsRemoteDataSource(apiService))
-    }
 
     val web3TransactionRepository: Web3TransactionRepository by lazy {
         val dao = requireNotNull(CacheStore.web3TransactionDraftDao()) {

@@ -22,12 +22,8 @@ import java.util.concurrent.TimeUnit
  * its own unique WorkManager queue. Failures retry independently. Individual
  * workers decide whether their own data source is due:
  * public contributions 15m; wallet activity and wallet balances 8h per isolated wallet/network; dynamic market/community catalogs are
- * warmed on launch and revalidated from their own Room cache TTLs; the public Binance airdrop hub is revalidated every 6h. Personal cloud sync is disabled.
+ * warmed on launch and revalidated from their own Room cache TTLs. Personal cloud sync is disabled.
  */
-private const val AIRDROP_HUB_REFRESH_KEY = "airdrop_hub_last_success"
-private const val AIRDROP_HUB_REFRESH_INTERVAL_MILLIS = 6 * 60 * 60 * 1000L
-private const val AIRDROP_CAMPAIGN_SNAPSHOT_KEY = "airdrop_campaign_snapshot_last_success"
-private const val AIRDROP_CAMPAIGN_SNAPSHOT_INTERVAL_MILLIS = 6 * 60 * 60 * 1000L
 
 class DynamicCatalogWarmupWorker(appContext: Context, params: WorkerParameters) :
     CoroutineWorker(appContext, params) {
@@ -65,67 +61,6 @@ class DynamicCatalogWarmupWorker(appContext: Context, params: WorkerParameters) 
             throw cancelled
         } catch (_: Exception) {
             hadFailure = true
-        }
-        try {
-            // Warm the published campaign directory through its Room cache and shared coordinator.
-            val result = AirdropCampaignRepository(ApiClient.service).loadWithStatus()
-            if (!shouldMarkSyncCadenceSuccess(result.stale, result.errorMessage, throttled = false)) {
-                hadFailure = true
-            } else succeeded++
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            hadFailure = true
-            // Keep last-known-good campaign rows available if the public API is down.
-        }
-        var sourceRefreshSucceeded = false
-        try {
-            val preferences = applicationContext.getSharedPreferences("global_sync_cadence_v1", Context.MODE_PRIVATE)
-            val now = System.currentTimeMillis()
-            val lastRefresh = preferences.getLong(AIRDROP_HUB_REFRESH_KEY, 0L)
-            if (lastRefresh <= 0L || now < lastRefresh || now - lastRefresh >= AIRDROP_HUB_REFRESH_INTERVAL_MILLIS) {
-                // Refresh the approved public announcement feed off the UI thread.
-                // Mark success only after the server confirms the refresh request.
-                val response = ApiClient.service.refreshAirdropHub()
-                if (!response.ok) {
-                    throw IllegalStateException(response.status.error ?: "Airdrop hub refresh was not successful")
-                }
-                preferences.edit().putLong(AIRDROP_HUB_REFRESH_KEY, now).apply()
-                sourceRefreshSucceeded = true
-                succeeded++
-            } else {
-                succeeded++
-            }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            // Keep cached public announcements usable, but let WorkManager retry the failed refresh.
-            hadFailure = true
-        }
-
-        val campaignPreferences = applicationContext.getSharedPreferences(
-            "global_sync_cadence_v1", Context.MODE_PRIVATE
-        )
-        val campaignNow = System.currentTimeMillis()
-        val lastCampaignSnapshot = campaignPreferences.getLong(AIRDROP_CAMPAIGN_SNAPSHOT_KEY, 0L)
-        val campaignSnapshotDue = lastCampaignSnapshot <= 0L ||
-            campaignNow < lastCampaignSnapshot ||
-            campaignNow - lastCampaignSnapshot >= AIRDROP_CAMPAIGN_SNAPSHOT_INTERVAL_MILLIS
-        if (sourceRefreshSucceeded || campaignSnapshotDue) {
-            try {
-                val snapshot = AirdropCampaignRepository(ApiClient.service).refreshPublishedSnapshot()
-                if (!shouldMarkSyncCadenceSuccess(snapshot.stale, snapshot.errorMessage, throttled = false)) {
-                    hadFailure = true
-                } else {
-                    campaignPreferences.edit().putLong(AIRDROP_CAMPAIGN_SNAPSHOT_KEY, campaignNow).apply()
-                    succeeded++
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                // Retain the previous Room snapshot; a later worker run retries only this GET.
-                hadFailure = true
-            }
         }
         return if (hadFailure || succeeded == 0) Result.retry() else Result.success()
     }

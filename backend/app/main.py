@@ -21,11 +21,6 @@ from app.routers.wallet_activity import router as wallet_activity_router
 from app.routers.wallet_assets import router as wallet_assets_router
 from app.api.tasks import router as tasks_router
 from app.api.stats import router as stats_router
-from app.api.airdrops import router as airdrops_router
-from app.api.airdrop_hub import router as airdrop_hub_router, sync_router as airdrop_sync_router
-from app.api.airdrop_campaigns import router as airdrop_campaigns_router
-from app.api.discovery_candidates import router as discovery_candidates_router
-from app.api.sources import router as sources_router
 from app.api.personal_ledger import router as personal_ledger_router
 from app.api.project_wallet_assignments import router as project_wallet_assignments_router
 from app.api.community_stats import router as community_stats_router
@@ -57,7 +52,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Airdrop Hunter API",
     version="0.8.0",
-    description="Airdrop discovery, project tracking and wallet management API.",
+    description="Project tracking, wallet management, accounting and community API.",
     lifespan=lifespan,
 )
 app.state.limiter = limiter
@@ -103,8 +98,7 @@ async def unexpected_exception_handler(request: Request, exc: Exception):
 
 for router in (
     auth_router, projects_router, market_router, wallet_router, wallets_router, wallet_activity_router, wallet_assets_router,
-    tasks_router, stats_router, airdrops_router, airdrop_hub_router,
-    airdrop_sync_router, airdrop_campaigns_router, discovery_candidates_router, sources_router, personal_ledger_router,
+    tasks_router, stats_router, personal_ledger_router,
     project_wallet_assignments_router, community_stats_router, community_catalog_router, community_favorites_router,
 ):
     app.include_router(router)
