@@ -1,13 +1,13 @@
 <resources>
-    <string name="tab_accounting">记账中心</string>
-    <string name="wallet_project_library">我的项目库</string>
+    <string name="tab_accounting">账单</string>
+    <string name="wallet_project_library">项目库</string>
     <string name="app_name">DropPilot</string>
-    <string name="tab_home">首页</string><string name="tab_profile">我的</string><string name="tab_community">社区</string><string name="tab_wallet">钱包</string>
+    <string name="tab_home">首页</string><string name="tab_profile">我的</string><string name="tab_community">社区</string><string name="tab_wallet">资产</string>
     <string name="home_title">你的空投指挥中心</string><string name="home_subtitle">发现、追踪和管理 Web3 机会。</string>
     <string name="quick_airdrop">空投导航</string><string name="quick_wallet">安全查钱包</string><string name="quick_projects">我的项目</string>
     <string name="market_title">行情看板</string><string name="market_provider">CoinPaprika 实时行情</string><string name="add_coin">添加币种</string><string name="remove_coin">移除</string>
     <string name="coin_id_hint">CoinPaprika ID（例如 ada-cardano）</string><string name="coin_symbol_hint">币种代码（例如 ADA）</string><string name="coin_name_hint">币种名称</string>
-    <string name="sources_title">空投平台导航</string><string name="sources_empty">暂无平台。</string><string name="open_site">打开网站</string>
+    <string name="sources_title">空投导航</string><string name="sources_empty">暂无平台。</string><string name="open_site">打开网站</string>
     <string name="wallet_title">钱包资格查询</string><string name="wallet_address_hint">公开钱包地址</string><string name="check_now">立即查询</string>    <string name="profile_title">我的账户</string><string name="earnings_title">收益总览</string><string name="actual_income">实际收益</string><string name="expected_income">预期收益</string><string name="gas_total">总 Gas 费</string><string name="net_income">实际净收益</string><string name="project_count">项目数量</string><string name="logout">退出登录</string><string name="stats_unavailable">暂时无法获取统计数据。</string>
     <string name="projects_title">我的项目</string><string name="projects_subtitle">追踪你的空投参与进度。</string><string name="add_project">添加项目</string><string name="project_name">项目名称</string><string name="project_description">项目简介</string><string name="project_status">项目状态</string><string name="status_tracking">进行中</string><string name="status_upcoming">待开始</string><string name="status_completed">已完成</string><string name="save">保存</string><string name="cancel">取消</string><string name="delete">删除</string><string name="delete_project_title">删除项目？</string><string name="delete_project_message">此操作无法撤销。</string><string name="empty_projects">还没有项目，添加你的第一个项目吧。</string>
     <string name="project_detail">项目详情</string><string name="official_website">官方网站</string><string name="twitter">X / Twitter</string><string name="deadline">截止时间</string><string name="task_list">任务清单</string><string name="task_hint">新任务</string><string name="add_task">添加任务</string><string name="wallet_address">钱包地址</string><string name="expected_reward">预期奖励</string><string name="gas_cost">Gas 费用</string><string name="actual_reward">实际收益</string>
@@ -60,18 +60,18 @@
     <string name="profile_actual_income">实际收益</string>
     <string name="profile_estimate_incomplete">估值未完整</string>
     <string name="profile_summary">参与项目 %1$d · 净收益 %2$s · 已完成 %3$d · 交互 %4$d 天</string>
-    <string name="profile_data_transfer">数据迁移</string>
+    <string name="profile_data_transfer">数据备份</string>
     <string name="profile_processing">正在处理…</string>
     <string name="profile_backup">备份我的数据</string>
     <string name="profile_import">导入数据</string>
-    <string name="profile_backup_help">支持 .ahbackup 和 .hunter 文件。备份文件经过密码加密；换机时选择文件并输入相同密码即可恢复，请妥善保存文件和密码。</string>
+    <string name="profile_backup_help">加密备份文件 .ahbackup，换机时用同一密码导入。</string>
     <string name="profile_guest_backup_notice">当前版本暂不开放注册/登录。个人数据同步能力仍在完善中；为避免换机或设备故障造成数据丢失，请定期使用上方加密备份功能保存数据。</string>
     <string name="profile_stats_error">账户或统计数据暂时无法加载，服务器繁忙。</string>
-    <string name="profile_settings_management">设置与管理</string>
+    <string name="profile_settings_management">设置</string>
     <string name="profile_settings">设置</string>
     <string name="profile_security">安全中心</string>
     <string name="profile_notifications">消息通知</string>
-    <string name="profile_wallets">钱包管理</string>
+    <string name="profile_wallets">资产</string>
     <string name="profile_about">关于</string>
     <string name="profile_about_title">关于 DropPilot</string>
     <string name="profile_about_description">钱包追踪、个人记账与社区工具。</string>
@@ -98,7 +98,7 @@
     <string name="main_overlay_wallet_manager">钱包管理</string>
     <string name="main_overlay_global_search">全局搜索</string>
     <string name="main_market_detail_title">%1$s 行情</string>
-    <string name="main_overlay_tron_energy">TRON 能量租赁助手</string>
+    <string name="main_overlay_tron_energy">TRON 能量</string>
     <string name="main_overlay_project_community">项目微社区</string>
     <string name="main_tron_energy_browser_title">TRON 能量租赁</string>
     <string name="main_auth_unavailable">当前版本暂不开放注册/登录。</string>
@@ -118,7 +118,7 @@
     <string name="home_add_quick_card">添加快捷卡片</string>
     <string name="home_no_more_shortcuts">目前没有更多可添加的快捷功能。</string>
     <string name="common_close">关闭</string>
-    <string name="home_market_board">行情看板</string>
+    <string name="home_market_board">行情</string>
     <string name="common_refreshing">更新中</string>
     <string name="common_refresh">刷新</string>
     <string name="home_market_unavailable">无法获取实时行情</string>
@@ -132,7 +132,7 @@
     <string name="home_market_cached_at">缓存数据 · 上次更新 %1$s</string>
     <string name="home_market_updated_at">数据更新于 %1$s</string>
     <string name="home_market_waiting">等待行情数据</string>
-    <string name="home_custom_market">自定义行情看板</string>
+    <string name="home_custom_market">自定义行情</string>
     <string name="home_market_select_help">选择要在首页显示的币种，至少保留一个。</string>
     <string name="common_save">保存</string>
     <string name="common_reset">恢复默认</string>
@@ -144,14 +144,14 @@
     <string name="home_notifications_empty">当前还没有站内通知，未读 0 条。真实通知服务接入前，不会生成测试通知或擅自开启推送。</string>
     <string name="home_accounting">记账</string>
     <string name="home_wallet_management">钱包管理</string>
-    <string name="home_tron_energy">TRON 能量租赁</string>
+    <string name="home_tron_energy">TRON 能量</string>
     <string name="home_project_library">我的项目库</string>
     <string name="home_card_airdrop_title">空投导航</string>
     <string name="home_card_campaigns_title">空投活动</string>
     <string name="home_card_campaigns_subtitle">各平台公开活动，未核实，以原文为准</string>
     <string name="home_card_accounting_title">记账</string>
     <string name="home_card_wallet_title">钱包管理</string>
-    <string name="home_card_tron_title">TRON 能量租赁</string>
+    <string name="home_card_tron_title">TRON 能量</string>
     <string name="home_card_projects_title">我的项目库</string>
     <string name="home_card_airdrop_subtitle">常用活动网站</string>
     <string name="home_card_accounting_subtitle">记录 Gas 与收益</string>
@@ -163,7 +163,7 @@
     <string name="wallet_error_save">保存失败，请检查地址或稍后重试</string>
     <string name="wallet_error_update">更新钱包信息失败</string>
     <string name="wallet_error_delete">删除失败，请稍后重试</string>
-    <string name="wallet_manager_title">我的钱包</string>
+    <string name="wallet_manager_title">资产</string>
     <string name="wallet_subtitle">管理公开地址，查看链上交易记录</string>
     <string name="wallet_add">添加钱包</string>
     <string name="wallet_connected">WalletConnect 已连接</string>
@@ -172,7 +172,7 @@
     <string name="wallet_disconnect">断开连接</string>
     <string name="wallet_list_error">钱包列表加载失败</string>
     <string name="wallet_empty">还没有添加钱包</string>
-    <string name="wallet_empty_help">添加公开地址后，可查看链上交易记录并导入待确认账单</string>
+    <string name="wallet_empty_help">添加公开地址，查看链上记录与待确认账单</string>
     <string name="wallet_default_name">钱包</string>
     <string name="wallet_edit">编辑钱包信息</string>
     <string name="wallet_delete">删除钱包</string>
@@ -346,7 +346,7 @@
     <string name="community_rank_gas">避坑榜</string>
     <string name="community_rank_new">新星榜</string>
     <string name="community_catalog_error">社区目录暂不可用，联网后会自动重试</string>
-    <string name="community_square_title">微社区广场</string>
+    <string name="community_square_title">社区</string>
     <string name="community_submit_project">提交新空投项目</string>
     <string name="community_intro">发现值得关注的 Web3 项目，查看社区真实参与数据与口碑</string>
     <string name="community_search">搜索社区项目</string>
@@ -739,7 +739,7 @@
     <string name="acct_existing_projects">已有项目</string>
     <string name="acct_no_projects">暂无项目，请先新建。</string>
     <string name="acct_selected">已选择</string>
-    <string name="acct_center">记账中心</string>
+    <string name="acct_center">账单</string>
     <string name="acct_center_help">真实支出、实际收益与待确认记录统一管理</string>
     <string name="acct_close_center">关闭记账中心</string>
     <string name="acct_current_wallet">当前记账钱包</string>
@@ -943,4 +943,44 @@
     <string name="campaigns_load_failed">空投活动暂不可用</string>
     <string name="campaigns_refresh_failed">刷新失败</string>
     <string name="hub_source_rate_limited">数据源刚刚刷新过，请等待 30 秒后再试</string>
+    <string name="tab_nav">导航</string>
+    <string name="home_overview_wallets">已保存钱包</string>
+    <string name="home_overview_pending">待确认账单</string>
+    <string name="home_overview_gas">累计 Gas</string>
+    <string name="home_tools">工具</string>
+    <string name="tool_bills">账单</string>
+    <string name="tool_tron">TRON 能量</string>
+    <string name="tool_projects">项目库</string>
+    <string name="tool_community">社区</string>
+    <string name="common_all_arrow">全部 ›</string>
+    <string name="common_none_short">暂无</string>
+    <string name="wallet_status_saved">%1$d 个钱包</string>
+    <string name="wallet_status_none">未保存钱包</string>
+    <string name="nav_search_hint">搜索平台或域名</string>
+    <string name="nav_cat_all">全部</string>
+    <string name="nav_cat_tasks">任务平台</string>
+    <string name="nav_cat_directory">空投目录</string>
+    <string name="nav_cat_data">数据行情</string>
+    <string name="nav_desc_galxe">任务与凭证活动</string>
+    <string name="nav_desc_layer3">链上任务与探索</string>
+    <string name="nav_desc_zealy">社区任务与积分</string>
+    <string name="nav_desc_taskon">任务与白名单活动</string>
+    <string name="nav_desc_airdrops">空投项目目录</string>
+    <string name="nav_desc_defillama">DeFi 数据与空投追踪</string>
+    <string name="nav_desc_dropstab">加密资产数据与空投</string>
+    <string name="nav_desc_cmc">行情与空投活动</string>
+    <string name="nav_desc_rootdata">Web3 项目与融资数据</string>
+    <string name="assets_saved_count">已保存 %1$d 个钱包</string>
+    <string name="assets_connect">连接钱包</string>
+    <string name="bills_month_gas">本月 Gas</string>
+    <string name="bills_month_income">实际收益</string>
+    <string name="bills_pending_count">待确认</string>
+    <string name="bills_tab_pending">待确认</string>
+    <string name="bills_tab_history">历史</string>
+    <string name="bills_tab_stats">统计</string>
+    <string name="community_no_data_short">暂无社区数据</string>
+    <string name="profile_backup_short">备份数据</string>
+    <string name="profile_import_short">导入数据</string>
+    <string name="assets_chains">覆盖链</string>
+    <string name="assets_connected">已连接</string>
 </resources>
