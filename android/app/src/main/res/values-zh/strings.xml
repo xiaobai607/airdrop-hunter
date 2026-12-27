@@ -67,7 +67,7 @@
     <string name="profile_backup_help">加密备份文件 .ahbackup，换机时用同一密码导入。</string>
     <string name="profile_guest_backup_notice">当前版本暂不开放注册/登录。个人数据同步能力仍在完善中；为避免换机或设备故障造成数据丢失，请定期使用上方加密备份功能保存数据。</string>
     <string name="profile_stats_error">账户或统计数据暂时无法加载，服务器繁忙。</string>
-    <string name="profile_settings_management">设置</string>
+    <string name="profile_settings_management">管理</string>
     <string name="profile_settings">设置</string>
     <string name="profile_security">安全中心</string>
     <string name="profile_notifications">消息通知</string>
