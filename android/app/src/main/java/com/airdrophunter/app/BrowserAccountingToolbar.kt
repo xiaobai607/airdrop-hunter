@@ -20,20 +20,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Link
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -568,7 +562,7 @@ fun BrowserAccountingToolbar(
                     Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(stringResource(R.string.acct_sync_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.acct_sync_title), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                     Text(
                         context.getString(R.string.i18n_txhash_help),
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
@@ -671,11 +665,11 @@ fun BrowserAccountingToolbar(
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.acct_transactions), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.acct_transactions), color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                             Text(stringResource(R.string.acct_pending_hint), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall)
                         }
                         AppIconButton(
-                            icon = Icons.Default.Close,
+                            icon = Icons.Outlined.Close,
                             contentDescription = stringResource(R.string.acct_close),
                             onClick = { if (showDock) showBillList = false else onCloseAccounting() }
                         )
@@ -812,7 +806,7 @@ fun BrowserAccountingToolbar(
                             items(realPending, key = { it.id }) { bill ->
                                 Surface(
                                     color = MaterialTheme.colorScheme.tertiaryContainer,
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                                 ) {
                                     Row(
@@ -831,14 +825,14 @@ fun BrowserAccountingToolbar(
                                                         ?: context.getString(R.string.i18n_gas_usd_needed)
                                                 } else String.format(Locale.US, "Gas $%.2f", bill.gasCostUsd),
                                                 color = MaterialTheme.colorScheme.tertiary,
-                                                fontWeight = FontWeight.Bold
+                                                fontWeight = FontWeight.SemiBold
                                             )
                                             Text((if (bill.txHash.startsWith("MANUAL-")) context.getString(R.string.i18n_manual_entry) + " · " else context.getString(R.string.i18n_pending_transaction_label) + " · ") + localizedAccountingMethod(context, bill.interactionMethod), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                                             Text(SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date(bill.timestamp)), color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f), style = MaterialTheme.typography.labelSmall)
                                         }
                                         if (bill.txHash.startsWith("MANUAL-")) {
                                             AppIconButton(
-                                                icon = Icons.Default.Close,
+                                                icon = Icons.Outlined.Close,
                                                 contentDescription = stringResource(R.string.acct_delete_draft),
                                                 onClick = { deleteDraft(bill) },
                                                 haptic = AppHaptic.WARNING
@@ -897,9 +891,9 @@ fun BrowserAccountingToolbar(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.acct_confirm_entry), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         AppIconButton(
-                            icon = Icons.Default.Close,
+                            icon = Icons.Outlined.Close,
                             contentDescription = stringResource(R.string.acct_close_dialog),
                             enabled = !saving,
                             onClick = { activeBill?.let(::discardManualDraft); showConfirm = false; activeBill = null; if (!showDock) onCloseAccounting() }
@@ -1163,9 +1157,9 @@ fun BrowserAccountingToolbar(
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.acct_select_project), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                         AppIconButton(
-                            icon = Icons.Default.Close,
+                            icon = Icons.Outlined.Close,
                             contentDescription = context.getString(R.string.i18n_close_project_selector),
                             onClick = { showProjectPicker = false }
                         )
@@ -1313,11 +1307,11 @@ fun AccountingCenterScreen(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(stringResource(R.string.acct_center), color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.acct_center_help),
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
-            if (showClose) AppIconButton(icon = Icons.Default.Close, contentDescription = stringResource(R.string.acct_close_center), onClick = onClose)
+            if (showClose) AppIconButton(icon = Icons.Outlined.Close, contentDescription = stringResource(R.string.acct_close_center), onClick = onClose)
         }
 
         Surface(
@@ -1384,7 +1378,7 @@ fun AccountingCenterScreen(
                             label,
                             color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                             maxLines = 1
                         )
                     }
@@ -1422,11 +1416,11 @@ fun AccountingCenterScreen(
                                     androidx.compose.foundation.shape.CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Default.ReceiptLong, contentDescription = null,
+                                Icon(Icons.Outlined.ReceiptLong, contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
                             }
                             Text(stringResource(R.string.acct_no_confirmed), color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             Text(stringResource(R.string.acct_no_confirmed_help),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                             AppButton(stringResource(R.string.acct_view_pending), onClick = { selectedSection = "pending" },
@@ -1536,7 +1530,7 @@ fun AccountingCenterScreen(
                             Text(completeNetTotal?.let { "$%.2f".format(Locale.US, it) } ?: context.getString(R.string.i18n_not_fully_calculable),
                                 color = completeNetTotal?.let { if (it >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error }
                                     ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                             if (incompleteRewardRows > 0) {
                                 Text(context.getString(R.string.acct_incomplete_count, incompleteRewardRows),
                                     color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
