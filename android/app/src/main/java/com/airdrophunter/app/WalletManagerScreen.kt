@@ -415,7 +415,7 @@ fun WalletManagerScreen(
                         walletTags = ""
                         walletNotes = ""
                         showAddDialog = true
-                    }, modifier = Modifier.widthIn(min = 200.dp, max = 220.dp))
+                    }, modifier = Modifier.widthIn(min = 180.dp, max = 200.dp))
                 }
             }
             else -> {
