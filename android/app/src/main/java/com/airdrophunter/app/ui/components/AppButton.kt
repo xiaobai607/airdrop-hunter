@@ -40,14 +40,14 @@ fun AppButton(
     fullWidth: Boolean = true,
     heightDp: Int = if (style == AppButtonStyle.TEXT) 48 else AppDesignTokens.Control.ButtonHeight,
     leadingIcon: ImageVector? = null,
-    fontSizeSp: Int = 15
+    fontSizeSp: Int = 14
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(12.dp)
     val active = enabled && !loading
     val background = when (style) {
         AppButtonStyle.PRIMARY -> if (active) colors.primary else colors.primary.copy(alpha = 0.18f)
-        AppButtonStyle.SECONDARY -> Color.Transparent
+        AppButtonStyle.SECONDARY -> colors.surfaceVariant
         AppButtonStyle.TEXT -> Color.Transparent
         AppButtonStyle.DANGER -> if (active) colors.error else colors.error.copy(alpha = 0.16f)
     }
@@ -69,7 +69,7 @@ fun AppButton(
                 scale = AppDesignTokens.Motion.PressButtonScale,
                 enabled = active,
                 haptic = if (style == AppButtonStyle.DANGER) AppHaptic.WARNING else AppHaptic.LIGHT,
-                pressedOverlay = Color.Black.copy(alpha = 0.08f),
+                pressedOverlay = Color.White.copy(alpha = 0.06f),
                 role = Role.Button
             )
             .padding(horizontal = 16.dp),
