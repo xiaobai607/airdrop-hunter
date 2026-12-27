@@ -39,9 +39,17 @@ try:
 except OSError:
     sys.exit(0)
 best = None
-for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-    text, x1, y1, x2, y2 = m.group(1), *map(int, m.groups()[1:])
-    if text == label and (best is None or y1 > best[1]):
+for node in re.finditer(r'<node [^>]*>', xml):
+    tag = node.group(0)
+    text_m = re.search(r' text="([^"]*)"', tag)
+    desc_m = re.search(r' content-desc="([^"]*)"', tag)
+    bounds_m = re.search(r' bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+    if not bounds_m:
+        continue
+    if label not in ((text_m.group(1) if text_m else ''), (desc_m.group(1) if desc_m else '')):
+        continue
+    x1, y1, x2, y2 = map(int, bounds_m.groups())
+    if best is None or y1 > best[1]:
         best = ((x1 + x2) // 2, (y1 + y2) // 2)
 if best:
     print(best[0], best[1])
@@ -104,7 +112,6 @@ tap_tab "首页" 0; sleep 8
 tap_tab "社区" -1; sleep 30; shot "05-community"
 adb shell input swipe 540 1800 540 700 400; sleep 3; shot "05b-community-scrolled"
 adb shell input keyevent 4; sleep 6
-tap_tab "profile-avatar" -1; sleep 6
 tap_tab "profile-avatar" -1; sleep 12; shot "06-profile"
 adb shell input swipe 540 1800 540 700 400; sleep 3; shot "06b-profile-scrolled"
 adb shell input keyevent 4; sleep 6
