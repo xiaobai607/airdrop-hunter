@@ -3,11 +3,8 @@ package com.airdrophunter.app.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * DropPilot design system — dark trading-terminal theme (single brand theme).
- * Background #0B0E11, surface #14181D, hairline #232A31,
- * text #EDEFF2 / #9AA4B2 / #6B7684, accent mint #2DD4A7 used sparingly.
- * Light and Dark objects hold the same palette so legacy references can
- * never fall back to a white theme.
+ * Shared design tokens. The app uses a clean white surface, dark readable
+ * typography, and a restrained blue primary accent.
  */
 object AppDesignTokens {
     object Dark {
@@ -33,28 +30,27 @@ object AppDesignTokens {
         val Scrim = Color(0xB3000000)
     }
 
-    /** Compatibility alias: the brand theme is dark-only. */
     object Light {
-        val Brand = Dark.Brand
-        val BrandPressed = Dark.BrandPressed
-        val BrandSoft = Dark.BrandSoft
-        val Success = Dark.Success
-        val Warning = Dark.Warning
-        val Danger = Dark.Danger
-        val WarningSoft = Dark.WarningSoft
-        val DangerSoft = Dark.DangerSoft
-        val Ink1 = Dark.Ink1
-        val Ink2 = Dark.Ink2
-        val Ink3 = Dark.Ink3
-        val Ink4 = Dark.Ink4
-        val Background = Dark.Background
-        val Group = Dark.Group
-        val Surface = Dark.Surface
-        val SurfaceHigh = Dark.SurfaceHigh
-        val Glass = Dark.Glass
-        val Line = Dark.Line
-        val Stroke = Dark.Stroke
-        val Scrim = Dark.Scrim
+        val Brand = Color(0xFF1677FF)
+        val BrandPressed = Color(0xFF0958D9)
+        val BrandSoft = Color(0xFFEAF2FF)
+        val Success = Color(0xFF16A36A)
+        val Warning = Color(0xFFD99100)
+        val Danger = Color(0xFFD9364F)
+        val WarningSoft = Color(0xFFFFF4D6)
+        val DangerSoft = Color(0xFFFDECEF)
+        val Ink1 = Color(0xFF171C2C)
+        val Ink2 = Color(0xFF5D6678)
+        val Ink3 = Color(0xFF8791A3)
+        val Ink4 = Color(0xFFB7BECA)
+        val Background = Color.White
+        val Group = Color(0xFFF5F7FB)
+        val Surface = Color.White
+        val SurfaceHigh = Color(0xFFFAFBFD)
+        val Glass = Color(0xF2FFFFFF)
+        val Line = Color(0xFFE8ECF3)
+        val Stroke = Color(0xFFDDE3ED)
+        val Scrim = Color(0x80000000)
     }
 
     object Radius {
@@ -102,26 +98,26 @@ object AppDesignTokens {
 }
 
 object AppColors {
-    val Background = AppDesignTokens.Dark.Background
-    val BackgroundDeep = AppDesignTokens.Dark.Background
-    val Surface = AppDesignTokens.Dark.Surface
-    val SurfaceElevated = AppDesignTokens.Dark.SurfaceHigh
-    val Primary = AppDesignTokens.Dark.Brand
-    val PrimaryPressed = AppDesignTokens.Dark.BrandPressed
-    val AccentBlue = AppDesignTokens.Dark.Brand
-    val AccentPurple = AppDesignTokens.Dark.Brand
-    val TextPrimary = AppDesignTokens.Dark.Ink1
-    val TextSecondary = AppDesignTokens.Dark.Ink2
-    val TextHelper = AppDesignTokens.Dark.Ink3
-    val TextDisabled = AppDesignTokens.Dark.Ink4
-    val Border = AppDesignTokens.Dark.Stroke
-    val Success = AppDesignTokens.Dark.Success
-    val SuccessBackground = AppDesignTokens.Dark.BrandSoft
-    val MutedBackground = AppDesignTokens.Dark.Group
-    val Danger = AppDesignTokens.Dark.Danger
-    val DangerBackground = AppDesignTokens.Dark.DangerSoft
-    val NavIndicator = AppDesignTokens.Dark.BrandSoft
-    val Navigation = AppDesignTokens.Dark.Background
-    val TealTint = AppDesignTokens.Dark.BrandSoft
-    val TealSoft = AppDesignTokens.Dark.BrandSoft
+    val Background = AppDesignTokens.Light.Background
+    val BackgroundDeep = AppDesignTokens.Light.Background
+    val Surface = AppDesignTokens.Light.Surface
+    val SurfaceElevated = AppDesignTokens.Light.SurfaceHigh
+    val Primary = AppDesignTokens.Light.Brand
+    val PrimaryPressed = AppDesignTokens.Light.BrandPressed
+    val AccentBlue = AppDesignTokens.Light.Brand
+    val AccentPurple = Color(0xFF8057D8)
+    val TextPrimary = AppDesignTokens.Light.Ink1
+    val TextSecondary = AppDesignTokens.Light.Ink2
+    val TextHelper = AppDesignTokens.Light.Ink3
+    val TextDisabled = AppDesignTokens.Light.Ink4
+    val Border = AppDesignTokens.Light.Stroke
+    val Success = AppDesignTokens.Light.Success
+    val SuccessBackground = Color(0xFFE7F7EF)
+    val MutedBackground = AppDesignTokens.Light.Group
+    val Danger = AppDesignTokens.Light.Danger
+    val DangerBackground = AppDesignTokens.Light.DangerSoft
+    val NavIndicator = AppDesignTokens.Light.BrandSoft
+    val Navigation = AppDesignTokens.Light.Background
+    val TealTint = Color(0xFFE9F7F4)
+    val TealSoft = Color(0xFFE9F7F4)
 }
