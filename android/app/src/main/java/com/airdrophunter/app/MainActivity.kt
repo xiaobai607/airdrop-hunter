@@ -188,7 +188,7 @@ private val startupSyncLock = Any()
 
 private data class Destination(val label: Int, val icon: ImageVector)
 
-private enum class AppOverlay { NONE, WALLET_MANAGER, PROJECT_LIBRARY, GLOBAL_SEARCH, MARKET_DETAIL, TRON_ENERGY, COMMUNITY, PROFILE }
+private enum class AppOverlay { NONE, SOURCES, ACCOUNTING, WALLET_MANAGER, PROJECT_LIBRARY, GLOBAL_SEARCH, MARKET_DETAIL, TRON_ENERGY, COMMUNITY, PROFILE }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -211,7 +211,7 @@ private fun AirdropHunterApp(
     LaunchedEffect(activeOverlay, reopenAccountingAfterWalletManager) {
         if (activeOverlay == AppOverlay.NONE && reopenAccountingAfterWalletManager) {
             reopenAccountingAfterWalletManager = false
-            tab = 3
+            activeOverlay = AppOverlay.ACCOUNTING
         }
     }
 
@@ -241,13 +241,13 @@ private fun AirdropHunterApp(
     }
     BackHandler(hasSecondaryDestination) { navigateBack() }
 
-    // Bottom navigation: Home, Explore, Assets, Bills. Community opens from
-    // the Home tool row; Profile opens from the top-bar avatar.
+    // Original four destinations: Home, Community Center, Wallet, and Profile.
+    // Bills and the airdrop directory remain available from Home shortcuts.
     val destinations = listOf(
         Destination(R.string.tab_home, Icons.Outlined.Home),
-        Destination(R.string.tab_nav, Icons.Outlined.Explore),
+        Destination(R.string.tab_community, Icons.Outlined.Public),
         Destination(R.string.tab_wallet, Icons.Outlined.AccountBalanceWallet),
-        Destination(R.string.tab_accounting, Icons.Outlined.ReceiptLong)
+        Destination(R.string.tab_profile, Icons.Outlined.Person)
     )
     val projectTransitionSnapshots = remember { mutableStateMapOf<String, ProjectDto>() }
     val communityTransitionSnapshots = remember { mutableStateMapOf<String, ProjectDto>() }
@@ -258,6 +258,8 @@ private fun AirdropHunterApp(
         selectedCommunityProject?.let { communityTransitionSnapshots[it.id] = it }
     }
     val currentRouteKey = when {
+        activeOverlay == AppOverlay.SOURCES -> "sources"
+        activeOverlay == AppOverlay.ACCOUNTING -> "accounting"
         activeOverlay == AppOverlay.TRON_ENERGY -> "tron-energy"
         activeOverlay == AppOverlay.GLOBAL_SEARCH -> "global-search"
         activeOverlay == AppOverlay.MARKET_DETAIL -> "market-detail"
@@ -270,6 +272,8 @@ private fun AirdropHunterApp(
         else -> "tab:$tab"
     }
     val secondaryTitle = when {
+        activeOverlay == AppOverlay.SOURCES -> stringResource(R.string.sources_title)
+        activeOverlay == AppOverlay.ACCOUNTING -> stringResource(R.string.acct_center)
         activeOverlay == AppOverlay.WALLET_MANAGER -> stringResource(R.string.main_overlay_wallet_manager)
         activeOverlay == AppOverlay.GLOBAL_SEARCH -> stringResource(R.string.main_overlay_global_search)
         activeOverlay == AppOverlay.MARKET_DETAIL -> stringResource(R.string.main_market_detail_title, selectedMarketSymbol)
@@ -355,7 +359,7 @@ private fun AirdropHunterApp(
                             Modifier.size(30.dp).clip(CircleShape)
                                 .semantics { contentDescription = "profile-avatar" }
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .appPressFeedback(onClick = { activeOverlay = AppOverlay.PROFILE }, scale = 0.96f),
+                                .appPressFeedback(onClick = { tab = 3 }, scale = 0.96f),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -440,6 +444,18 @@ private fun AirdropHunterApp(
                         onRequireAuth,
                         onManageWallets = { activeOverlay = AppOverlay.NONE; tab = 2 },
                         sessionScopeKey = sessionScopeKey
+                    )
+                    route == "sources" -> SourcesScreen(Modifier.fillMaxSize(), isGuest = isGuest)
+                    route == "accounting" -> AccountingCenterScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        isGuest = isGuest,
+                        onClose = { activeOverlay = AppOverlay.NONE },
+                        showClose = true,
+                        onConnectWallet = {
+                            reopenAccountingAfterWalletManager = true
+                            launchWalletConnectOnOpen = true
+                            activeOverlay = AppOverlay.WALLET_MANAGER
+                        }
                     )
                     route == "tron-energy" -> TronEnergyAssistantScreen(
                         modifier = Modifier.fillMaxSize(),
@@ -533,7 +549,7 @@ private fun AirdropHunterApp(
                     route == "tab:0" -> tabStateHolder.SaveableStateProvider("bottom-tab-0") {
                         HomeScreen(
                             modifier = Modifier.fillMaxSize(),
-                            onOpenSources = { tab = 1 },
+                            onOpenSources = { activeOverlay = AppOverlay.SOURCES },
                             onOpenWallet = { tab = 2 },
                             onOpenGlobalSearch = { activeOverlay = AppOverlay.GLOBAL_SEARCH },
                             onOpenMarketDetail = { symbol ->
@@ -542,15 +558,20 @@ private fun AirdropHunterApp(
                             },
                             onOpenProjects = { activeOverlay = AppOverlay.PROJECT_LIBRARY },
                             onOpenTronEnergy = { activeOverlay = AppOverlay.TRON_ENERGY },
-                            onOpenAccounting = { tab = 3 },
-                            onOpenCommunity = { activeOverlay = AppOverlay.COMMUNITY },
+                            onOpenAccounting = { activeOverlay = AppOverlay.ACCOUNTING },
+                            onOpenCommunity = { tab = 1 },
                             isGuest = isGuest,
                             onRequireAuth = onRequireAuth,
                             sessionScopeKey = sessionScopeKey
                         )
                     }
                     route == "tab:1" -> tabStateHolder.SaveableStateProvider("bottom-tab-1") {
-                        SourcesScreen(Modifier.fillMaxSize(), isGuest = isGuest)
+                        CommunitySquareScreen(
+                            modifier = Modifier.fillMaxSize(),
+                            onProjectSelected = { id, name, description ->
+                                selectedCommunityProject = ProjectDto("community:$id", name, description, "tracking", communityOfficialId = id)
+                            }
+                        )
                     }
                     route == "tab:2" -> tabStateHolder.SaveableStateProvider("bottom-tab-2") {
                         WalletManagerScreen(
@@ -580,29 +601,23 @@ private fun AirdropHunterApp(
                         )
                     }
                     route == "tab:3" -> tabStateHolder.SaveableStateProvider("bottom-tab-3") {
-                        AccountingCenterScreen(
-                            modifier = Modifier.fillMaxSize(),
-                            isGuest = isGuest,
-                            onClose = { tab = 0 },
-                            showClose = false,
-                            onConnectWallet = {
-                                reopenAccountingAfterWalletManager = true
-                                launchWalletConnectOnOpen = true
-                                activeOverlay = AppOverlay.WALLET_MANAGER
-                            }
+                        ProfileScreen(
+                            Modifier.fillMaxSize(),
+                            onLogout,
+                            isGuest,
+                            onRequireAuth,
+                            onManageWallets = { tab = 2 },
+                            sessionScopeKey = sessionScopeKey
                         )
                     }
                     else -> tabStateHolder.SaveableStateProvider("bottom-tab-3") {
-                        AccountingCenterScreen(
-                            modifier = Modifier.fillMaxSize(),
-                            isGuest = isGuest,
-                            onClose = { tab = 0 },
-                            showClose = false,
-                            onConnectWallet = {
-                                reopenAccountingAfterWalletManager = true
-                                launchWalletConnectOnOpen = true
-                                activeOverlay = AppOverlay.WALLET_MANAGER
-                            }
+                        ProfileScreen(
+                            Modifier.fillMaxSize(),
+                            onLogout,
+                            isGuest,
+                            onRequireAuth,
+                            onManageWallets = { tab = 2 },
+                            sessionScopeKey = sessionScopeKey
                         )
                     }
                 }
